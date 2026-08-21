@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ท่อน้ำกับสายไฟ — กฎของโอห์ม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A272B; --panel:#103337; --panel2:#154046;
+  --text:#E4F1F0; --muted:#86A9AC; --stroke:rgba(228,241,240,.13);
+  --water:#52C7DE; --copper:#E8913C; --yellow:#F5D06B; --pink:#F08C9B; --ok:#7FE0B0;
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(120% 75% at 50% -6%, #10393E 0%, var(--bg) 62%);
+  color:var(--text);font-family:'IBM Plex Sans Thai Looped','Sarabun','Noto Sans Thai',sans-serif;
+  font-size:16px;line-height:1.68;padding:24px 16px 64px;
+}
+.wrap{max-width:1140px;margin:0 auto}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.24em;
+  color:var(--water);text-transform:uppercase;margin-bottom:9px}
+h1{font-family:'Anuphan',sans-serif;font-weight:700;font-size:clamp(26px,5vw,42px);
+  line-height:1.16;margin:0 0 9px;letter-spacing:-.012em}
+.lead{color:var(--muted);max-width:62ch;margin:0;font-size:15.5px}
+
+.card{background:var(--panel);border:1px solid var(--stroke);border-radius:15px;padding:18px;margin-top:18px}
+.card h2{font-family:'Anuphan',sans-serif;font-size:16.5px;font-weight:600;margin:0 0 14px;display:flex;align-items:center}
+.card h2 .num{font-family:'IBM Plex Mono',monospace;color:var(--water);font-size:12px;margin-right:9px}
+
+.stage{background:#071E22;border:1px solid var(--stroke);border-radius:11px;padding:6px}
+svg{display:block;width:100%;height:auto}
+
+/* สไลเดอร์ */
+.ctrls{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:720px){.ctrls{grid-template-columns:1fr}}
+.sl{background:var(--panel2);border:1px solid var(--stroke);border-radius:11px;padding:13px 15px}
+.sl .h{display:flex;align-items:baseline;gap:8px;margin-bottom:7px}
+.sl .h .n{font-family:'Anuphan',sans-serif;font-weight:600;font-size:14.5px}
+.sl .h .v{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:600}
+.sl .h .a{font-size:12px;color:var(--muted)}
+.sl input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:#25545B;outline:none}
+.sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid #071E22}
+.sl input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid #071E22}
+#slV input::-webkit-slider-thumb{background:var(--water)} #slV input::-moz-range-thumb{background:var(--water)}
+#slR input::-webkit-slider-thumb{background:var(--pink)}  #slR input::-moz-range-thumb{background:var(--pink)}
+#slV .h .v{color:var(--water)} #slR .h .v{color:var(--pink)}
+
+.result{margin-top:14px;background:rgba(245,208,107,.10);border-left:3px solid var(--yellow);
+  border-radius:10px;padding:13px 15px}
+.result .big{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:var(--yellow)}
+.result .sm{font-size:14px;margin-top:3px}
+
+.tryrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.tbtn{font-family:'Anuphan',sans-serif;font-weight:600;font-size:13.5px;color:var(--text);
+  background:var(--panel2);border:1px solid var(--stroke);border-radius:9px;padding:8px 14px;cursor:pointer}
+.tbtn:hover{border-color:var(--water)}
+.tbtn:focus-visible{outline:2px solid var(--water);outline-offset:2px}
+.tnote{margin-top:10px;font-size:13.5px;color:var(--muted);min-height:1.4em}
+.tnote b{color:var(--text)}
+
+/* สามเหลี่ยม */
+.tri{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+@media(max-width:720px){.tri{grid-template-columns:1fr}}
+.tricell{cursor:pointer}
+.tricell:focus-visible{outline:2px solid var(--yellow)}
+.formula{background:var(--panel2);border:1px solid var(--stroke);border-radius:11px;padding:15px 17px}
+.formula .fh{font-family:'Anuphan',sans-serif;font-weight:600;font-size:15px;margin-bottom:5px}
+.formula .fe{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;color:var(--yellow);margin:5px 0 8px}
+.formula .fn{font-size:13.5px;color:var(--muted)}
+
+.calc{margin-top:14px;display:grid;grid-template-columns:1fr 1fr auto;gap:9px;align-items:end}
+@media(max-width:560px){.calc{grid-template-columns:1fr 1fr}}
+.fld label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.fld input{width:100%;background:#071E22;border:1px solid var(--stroke);border-radius:8px;
+  color:var(--text);padding:9px 11px;font-family:'IBM Plex Mono',monospace;font-size:15px}
+.fld input:focus{outline:2px solid var(--yellow);outline-offset:0}
+.gobtn{background:rgba(245,208,107,.16);border:1px solid var(--yellow);color:var(--yellow);
+  border-radius:9px;padding:10px 20px;cursor:pointer;font-family:'Anuphan',sans-serif;font-weight:600;font-size:14px;height:40px}
+
+.steps{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 13px 34px;border-left:1px solid var(--stroke);margin-left:11px}
+.steps li:last-child{border-left-color:transparent;padding-bottom:0}
+.steps li::before{content:counter(s);position:absolute;left:-11px;top:1px;width:22px;height:22px;border-radius:50%;
+  background:var(--panel2);border:1px solid var(--yellow);color:var(--yellow);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;display:grid;place-items:center}
+.steps li .st{font-size:13.5px;color:var(--muted)}
+.steps li .sm{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--text);white-space:pre-wrap}
+
+/* ฝึกทำโจทย์ */
+.qbox{background:var(--panel2);border:1px solid var(--stroke);border-radius:11px;padding:16px 18px}
+.qtxt{font-family:'Anuphan',sans-serif;font-weight:600;font-size:17px;line-height:1.5}
+.qsub{font-size:13px;color:var(--muted);margin-top:4px}
+.qrow{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}
+.qrow input{flex:1;min-width:150px;background:#071E22;border:1px solid var(--stroke);border-radius:8px;
+  color:var(--text);padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:16px}
+.qrow input:focus{outline:2px solid var(--ok);outline-offset:0}
+.qrow button{border-radius:9px;padding:10px 18px;cursor:pointer;font-family:'Anuphan',sans-serif;font-weight:600;font-size:14px}
+#qCheck{background:rgba(127,224,176,.16);border:1px solid var(--ok);color:var(--ok)}
+#qNext{background:transparent;border:1px solid var(--stroke);color:var(--muted)}
+#qNext:hover{color:var(--text);border-color:var(--water)}
+.qfb{margin-top:11px;font-size:14px;min-height:1.4em}
+.qfb.good{color:var(--ok)} .qfb.bad{color:var(--pink)}
+.qsol{margin-top:11px;font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--muted);
+  white-space:pre-wrap;display:none;padding-top:11px;border-top:1px dashed var(--stroke)}
+.qsol.on{display:block}
+.score{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted)}
+
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--stroke);color:var(--muted);font-size:12.5px}
+@media(prefers-reduced-motion:reduce){ animateMotion,animateTransform{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="eyebrow">หน่วยที่ 2 · บทที่ 3 · กฎของโอห์ม</div>
+<h1>ท่อน้ำกับสายไฟ</h1>
+<p class="lead">ไฟฟ้ามองไม่เห็น แต่น้ำมองเห็น หน้านี้จึงวางแบบจำลองน้ำไว้คู่กับวงจรจริง เลื่อนค่าทีเดียวขยับพร้อมกันทั้งสองฝั่ง เพื่อให้เห็นว่าแรงดัน ความต้านทาน และกระแส เกี่ยวข้องกันอย่างไร</p>
+
+<!-- ============ A ============ -->
+<section class="card">
+  <h2><span class="num">A</span>เลื่อนดูว่าอะไรเปลี่ยนบ้าง</h2>
+
+  <div class="stage">
+    <svg id="scene" viewBox="0 0 700 350" role="img" aria-label="แบบจำลองน้ำเทียบกับวงจรไฟฟ้า">
+      <defs>
+        <clipPath id="tankClip"><rect x="42" y="52" width="66" height="196" rx="3"/></clipPath>
+      </defs>
+
+      <!-- เส้นแบ่ง -->
+      <line x1="350" y1="24" x2="350" y2="330" stroke="#1E4A50" stroke-width="1.5" stroke-dasharray="5 7"/>
+      <text x="176" y="26" text-anchor="middle" fill="#86A9AC" font-family="'IBM Plex Sans Thai Looped',sans-serif" font-size="13">แบบจำลองน้ำ</text>
+      <text x="526" y="26" text-anchor="middle" fill="#86A9AC" font-family="'IBM Plex Sans Thai Looped',sans-serif" font-size="13">วงจรไฟฟ้าจริง</text>
+
+      <!-- ===== ฝั่งน้ำ ===== -->
+      <rect x="42" y="52" width="66" height="196" rx="3" fill="#0B2A2E" stroke="#3E7C85" stroke-width="2.5"/>
+      <g clip-path="url(#tankClip)">
+        <rect id="waterFill" x="42" y="150" width="66" height="98" fill="#52C7DE" opacity=".55"/>
+        <rect id="waterTop"  x="42" y="148" width="66" height="4" fill="#8BE3F5"/>
+      </g>
+      <line id="hLine" x1="34" y1="150" x2="116" y2="150" stroke="#8BE3F5" stroke-width="1.4" stroke-dasharray="4 4"/>
+      <text id="hTxt" x="122" y="146" fill="#52C7DE" font-family="'IBM Plex Mono',monospace" font-size="12">ความสูง</text>
+      <text x="75" y="268" text-anchor="middle" fill="#86A9AC" font-family="'IBM Plex Sans Thai Looped',sans-serif" font-size="12">ถังน้ำ</text>
+
+      <!-- ท่อ -->
+      <path d="M 75 248 L 75 288 L 300 288" fill="none" stroke="#3E7C85" stroke-width="18" stroke-linecap="round"/>
+      <path d="M 75 248 L 75 288 L 300 288" fill="none" stroke="#0B2A2E" stroke-width="12" stroke-linecap="round"/>
+      <!-- วาล์วบีบท่อ -->
+      <path id="valveTop" d="M 168 282 L 200 282 L 184 286 Z" fill="#F08C9B"/>
+      <path id="valveBot" d="M 168 294 L 200 294 L 184 290 Z" fill="#F08C9B"/>
+      <text x="184" y="316" text-anchor="middle" fill="#F08C9B" font-family="'IBM Plex Sans Thai Looped',sans-serif" font-size="12">ท่อแคบ</text>
+
+      <!-- กังหัน -->
+      <circle cx="300" cy="288" r="24" fill="#0B2A2E" stroke="#3E7C85" stroke-width="2.5"/>
+      <g id="wheel">
+        <path d="M 300 288 L 300 268 M 300 288 L 317 298 M 300 288 L 283 298" stroke="#8BE3F5" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+        <animateTransform id="spinW" attributeName="transform" type="rotate" from="0 300 288" to="360 300 288" dur="2s" repeatCount="indefinite"/>
+      </g>
+      <text x="300" y="330" text-anchor="middle" fill="#86A9AC" font-family="'IBM Plex Sans Thai Looped',sans-serif" font-size="12">กังหันน้ำ</text>
+      <g id="drops"></g>
+
+      <!-- ===== ฝั่งไฟฟ้า ===== -->
+      <!-- แท่งวัดแรงดัน -->
+      <rect x="404" y="52" width="30" height="196" rx="3" fill="#0B2A2E" stroke="#3E7C85" stroke-width="2"/>
+      <rect id="vBar" x="404" y="150" width="30" height="98" fill="#E8913C" opacity=".65"/>
+      <text x="419" y="268" text-anchor="middle" fill="#86A9AC" font-family="'IBM Sans',sans-serif" font-size="12">แรงดัน</text>
+
+      <!-- วงจร -->
+      <path d="M 466 88 L 660 88 L 660 288 L 466 288 L 466 218" fill="none" stroke="#E8913C" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M 466 88 L 466 158" fill="none" stroke="#E8913C" stroke-width="3.4" stroke-linecap="round"/>
+      <line x1="446" y1="158" x2="486" y2="158" stroke="#E8913C" stroke-width="3.2"/>
+      <line x1="456" y1="170" x2="476" y2="170" stroke="#E8913C" stroke-width="3.2"/>
+      <line x1="446" y1="182" x2="486" y2="182" stroke="#E8913C" stroke-width="3.2"/>
+      <line x1="456" y1="194" x2="476" y2="194" stroke="#E8913C" stroke-width="3.2"/>
+      <line x1="446" y1="206" x2="486" y2="206" stroke="#E8913C" stroke-width="3.2"/>
+      <line x1="456" y1="218" x2="476" y2="218" stroke="#E8913C" stroke-width="3.2"/>
+
+      <rect x="530" y="74" width="76" height="28" rx="8" fill="#0B2A2E" stroke="#F08C9B" stroke-width="2.6"/>
+      <text id="rTxt" x="568" y="64" text-anchor="middle" fill="#F08C9B" font-family="'IBM Plex Mono',monospace" font-size="13" font-weight="600">R</text>
+
+      <circle cx="568" cy="288" r="20" fill="#0B2A2E" stroke="#F5D06B" stroke-width="2.6"/>
+      <text x="568" y="294" text-anchor="middle" fill="#F5D06B" font-family="'IBM Plex Mono',monospace" font-size="15" font-weight="600">A</text>
+      <text id="iTxt" x="568" y="330" text-anchor="middle" fill="#F5D06B" font-family="'IBM Plex Mono',monospace" font-size="13">0 A</text>
+      <g id="elecs"></g>
+    </svg>
+  </div>
+
+  <div class="ctrls">
+    <div class="sl" id="slV">
+      <div class="h"><span class="n">แรงดัน</span><span class="a">ยิ่งสูง ยิ่งดันแรง</span><span class="v" id="vVal">12 V</span></div>
+      <input id="inV" type="range" min="1.5" max="24" step="0.5" value="12" aria-label="แรงดัน">
+    </div>
+    <div class="sl" id="slR">
+      <div class="h"><span class="n">ความต้านทาน</span><span class="a">ยิ่งมาก ยิ่งผ่านยาก</span><span class="v" id="rVal">6 Ω</span></div>
+      <input id="inR" type="range" min="1" max="60" step="1" value="6" aria-label="ความต้านทาน">
+    </div>
+  </div>
+
+  <div class="result">
+    <div class="big" id="bigLine">12 V ÷ 6 Ω = 2 A</div>
+    <div class="sm" id="smLine"></div>
+  </div>
+
+  <div class="tryrow">
+    <button class="tbtn" data-act="v2">เพิ่มแรงดันเป็น 2 เท่า</button>
+    <button class="tbtn" data-act="r2">เพิ่มความต้านทานเป็น 2 เท่า</button>
+    <button class="tbtn" data-act="reset">กลับค่าเริ่มต้น</button>
+  </div>
+  <div class="tnote" id="tNote">ลองกดปุ่มด้านบน แล้วสังเกตว่ากระแสเปลี่ยนไปกี่เท่า</div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="card">
+  <h2><span class="num">B</span>สามเหลี่ยมกฎของโอห์ม</h2>
+  <div class="tri">
+    <div class="stage">
+      <svg viewBox="0 0 240 200" role="img" aria-label="สามเหลี่ยมสูตรกฎของโอห์ม">
+        <rect x="20" y="16" width="200" height="168" rx="14" fill="#071E22" stroke="#3E7C85" stroke-width="2"/>
+        <line x1="20" y1="100" x2="220" y2="100" stroke="#3E7C85" stroke-width="2"/>
+        <line x1="120" y1="100" x2="120" y2="184" stroke="#3E7C85" stroke-width="2"/>
+
+        <g class="tricell" id="cV" tabindex="0" role="button" aria-label="หาแรงดัน">
+          <rect x="22" y="18" width="196" height="80" rx="12" fill="transparent"/>
+          <text x="120" y="70" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="48" font-weight="600" fill="#52C7DE">V</text>
+        </g>
+        <g class="tricell" id="cI" tabindex="0" role="button" aria-label="หากระแส">
+          <rect x="22" y="102" width="96" height="80" rx="12" fill="transparent"/>
+          <text x="70" y="156" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="44" font-weight="600" fill="#F5D06B">I</text>
+        </g>
+        <g class="tricell" id="cR" tabindex="0" role="button" aria-label="หาความต้านทาน">
+          <rect x="122" y="102" width="96" height="80" rx="12" fill="transparent"/>
+          <text x="170" y="156" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="44" font-weight="600" fill="#F08C9B">R</text>
+        </g>
+        <rect id="cover" x="22" y="18" width="196" height="80" rx="12" fill="#3E7C85" opacity=".85"/>
+        <text id="coverT" x="120" y="66" text-anchor="middle" font-family="'IBM Plex Sans Thai Looped',sans-serif" font-size="15" fill="#071E22">ปิดตัวที่หา</text>
+      </svg>
+    </div>
+
+    <div>
+      <div class="formula">
+        <div class="fh" id="fH">กำลังหาแรงดัน V</div>
+        <div class="fe" id="fE">V = I × R</div>
+        <div class="fn" id="fN">ปิด V แล้วเหลือ I กับ R อยู่ข้างกัน แปลว่าให้คูณกัน</div>
+      </div>
+
+      <div class="calc">
+        <div class="fld"><label id="lb1">กระแส I (A)</label><input id="in1" type="text" inputmode="decimal" placeholder="เช่น 2"></div>
+        <div class="fld"><label id="lb2">ความต้านทาน R (Ω)</label><input id="in2" type="text" inputmode="decimal" placeholder="เช่น 6"></div>
+        <button class="gobtn" id="calcBtn">คำนวณ</button>
+      </div>
+
+      <ol class="steps" id="calcSteps"></ol>
+    </div>
+  </div>
+  <p style="font-size:13.5px;color:var(--muted);margin:16px 0 0">แตะที่ตัวอักษรในสามเหลี่ยมเพื่อเลือกว่าจะหาค่าอะไร สังเกตว่าเมื่อปิดตัวหนึ่งแล้ว ตัวที่เหลือจะบอกสูตรเอง ถ้าอยู่ข้างกันคือคูณ ถ้าอยู่บนล่างคือหาร</p>
+</section>
+
+<!-- ============ C ============ -->
+<section class="card">
+  <h2><span class="num">C</span>ฝึกทำโจทย์<span class="score" id="score">ถูก 0 จาก 0 ข้อ</span></h2>
+  <div class="qbox">
+    <div class="qtxt" id="qTxt"></div>
+    <div class="qsub">ตอบเป็นตัวเลข ไม่ต้องใส่หน่วย</div>
+    <div class="qrow">
+      <input id="qIn" type="text" inputmode="decimal" placeholder="พิมพ์คำตอบ">
+      <button id="qCheck">ตรวจคำตอบ</button>
+      <button id="qNext">ข้อถัดไป</button>
+    </div>
+    <div class="qfb" id="qFb"></div>
+    <div class="qsol" id="qSol"></div>
+  </div>
+</section>
+
+<footer>
+  ความเร็วของหยดน้ำและจุดเรืองแสงในภาพเท่ากันเสมอ เพราะทั้งสองฝั่งใช้ตัวเลขกระแสชุดเดียวกัน
+  · แบบจำลองน้ำใช้เพื่อสร้างภาพในหัวเท่านั้น ของจริงไฟฟ้าไม่ได้เป็นของเหลว แต่เป็นการเคลื่อนที่ของอิเล็กตรอนในโลหะ
+</footer>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const S={V:12,R:6};
+const V_MAX=24, TANK_TOP=52, TANK_BOT=248, TANK_H=TANK_BOT-TANK_TOP;
+
+const r3=v=>Math.round(v*1000)/1000;
+const fmtI=a=> a>=0.1 ? r3(a).toFixed(2)+' A' : r3(a*1000)+' mA';
+const nice=v=>{const s=(Math.round(v*1000)/1000).toString(); return s;};
+
+/* ---------- ฉาก ---------- */
+function drawScene(){
+  const V=S.V, R=S.R, I=V/R;
+
+  // ระดับน้ำและแท่งแรงดัน
+  const h = (V/V_MAX)*TANK_H;
+  const y = TANK_BOT-h;
+  $('waterFill').setAttribute('y',y); $('waterFill').setAttribute('height',h);
+  $('waterTop').setAttribute('y',y-2);
+  $('hLine').setAttribute('y1',y); $('hLine').setAttribute('y2',y);
+  $('hTxt').setAttribute('y',y-6); $('hTxt').textContent='สูง = '+nice(V)+' V';
+  $('vBar').setAttribute('y',y); $('vBar').setAttribute('height',h);
+
+  // ความกว้างช่องวาล์ว  แคบลงเมื่อ R มาก
+  const gap = 2 + 9*(1 - Math.min(1, Math.log(R)/Math.log(60)));
+  $('valveTop').setAttribute('d','M 168 282 L 200 282 L 184 '+(288-gap).toFixed(1)+' Z');
+  $('valveBot').setAttribute('d','M 168 294 L 200 294 L 184 '+(288+gap).toFixed(1)+' Z');
+  $('rTxt').textContent='R = '+nice(R)+' Ω';
+  $('iTxt').textContent=fmtI(I);
+
+  // ความเร็ว  ใช้สเกลเดียวกันทั้งสองฝั่ง
+  const dur = Math.max(0.32, Math.min(9, 2.2/Math.sqrt(Math.max(I,0.004))));
+  $('spinW').setAttribute('dur', Math.max(0.18, dur*0.55).toFixed(2)+'s');
+  if($('spinW').beginElement) try{$('spinW').beginElement();}catch(e){}
+
+  flow($('drops'), 'M 75 258 L 75 288 L 296 288', dur, '#8BE3F5', 4.2);
+  flow($('elecs'), 'M 466 88 L 660 88 L 660 288 L 466 288 Z', dur*1.5, '#F5D06B', 4);
+
+  // ข้อความผลลัพธ์
+  $('vVal').textContent=nice(V)+' V';
+  $('rVal').textContent=nice(R)+' Ω';
+  $('bigLine').textContent=nice(V)+' V ÷ '+nice(R)+' Ω = '+fmtI(I);
+  $('smLine').textContent='แรงดัน '+nice(V)+' โวลต์ ดันไฟให้ผ่านความต้านทาน '+nice(R)+
+    ' โอห์ม ได้กระแส '+fmtI(I)+' ยิ่งถังสูง น้ำยิ่งไหลแรง ยิ่งท่อแคบ น้ำยิ่งไหลน้อย';
+}
+let flowKey={};
+function flow(box, path, dur, color, r){
+  const key=path+'|'+dur.toFixed(2);
+  if(flowKey[box.id]===key) return;
+  flowKey[box.id]=key;
+  box.innerHTML='';
+  const n=9;
+  for(let i=0;i<n;i++){
+    const c=document.createElementNS(NS,'circle');
+    c.setAttribute('r',r); c.setAttribute('fill',color);
+    const m=document.createElementNS(NS,'animateMotion');
+    m.setAttribute('path',path); m.setAttribute('dur',dur+'s');
+    m.setAttribute('repeatCount','indefinite');
+    m.setAttribute('begin',(-i*dur/n).toFixed(3)+'s');
+    c.appendChild(m); box.appendChild(c);
+  }
+}
+
+$('inV').addEventListener('input',e=>{S.V=+e.target.value;drawScene();});
+$('inR').addEventListener('input',e=>{S.R=+e.target.value;drawScene();});
+
+document.querySelectorAll('.tbtn').forEach(b=>{
+  b.onclick=()=>{
+    const before=S.V/S.R;
+    if(b.dataset.act==='v2') S.V=Math.min(24,S.V*2);
+    if(b.dataset.act==='r2') S.R=Math.min(60,S.R*2);
+    if(b.dataset.act==='reset'){S.V=12;S.R=6;}
+    $('inV').value=S.V; $('inR').value=S.R;
+    drawScene();
+    const after=S.V/S.R, k=after/before;
+    if(b.dataset.act==='reset'){ $('tNote').textContent='กลับมาที่ 12 V กับ 6 Ω แล้ว'; return; }
+    $('tNote').innerHTML = b.dataset.act==='v2'
+      ? 'แรงดันเพิ่ม 2 เท่า กระแสเพิ่มเป็น <b>'+r3(k)+' เท่า</b> จาก '+fmtI(before)+' เป็น '+fmtI(after)+' แปลว่าแรงดันกับกระแส<b>แปรผันตรงกัน</b>'
+      : 'ความต้านทานเพิ่ม 2 เท่า กระแสเหลือ <b>'+r3(k)+' เท่า</b> จาก '+fmtI(before)+' เป็น '+fmtI(after)+' แปลว่าความต้านทานกับกระแส<b>แปรผกผันกัน</b>';
+  };
+});
+
+/* ---------- สามเหลี่ยม ---------- */
+const TRI={
+  V:{cov:[22,18,196,80], h:'กำลังหาแรงดัน V', e:'V = I × R',
+     n:'ปิด V แล้วเหลือ I กับ R อยู่ข้างกัน แปลว่าให้คูณกัน',
+     l1:'กระแส I (A)', l2:'ความต้านทาน R (Ω)', u:'V', f:(a,b)=>a*b, op:'×'},
+  I:{cov:[22,102,96,80], h:'กำลังหากระแส I', e:'I = V ÷ R',
+     n:'ปิด I แล้วเหลือ V อยู่บน R อยู่ล่าง แปลว่าให้เอาบนหารล่าง',
+     l1:'แรงดัน V (V)', l2:'ความต้านทาน R (Ω)', u:'A', f:(a,b)=>a/b, op:'÷'},
+  R:{cov:[122,102,96,80], h:'กำลังหาความต้านทาน R', e:'R = V ÷ I',
+     n:'ปิด R แล้วเหลือ V อยู่บน I อยู่ล่าง แปลว่าให้เอาบนหารล่าง',
+     l1:'แรงดัน V (V)', l2:'กระแส I (A)', u:'Ω', f:(a,b)=>a/b, op:'÷'}
+};
+let pick='V';
+function setPick(k){
+  pick=k; const t=TRI[k];
+  const c=$('cover');
+  c.setAttribute('x',t.cov[0]); c.setAttribute('y',t.cov[1]);
+  c.setAttribute('width',t.cov[2]); c.setAttribute('height',t.cov[3]);
+  $('coverT').setAttribute('x', t.cov[0]+t.cov[2]/2);
+  $('coverT').setAttribute('y', t.cov[1]+t.cov[3]/2+5);
+  $('fH').textContent=t.h; $('fE').textContent=t.e; $('fN').textContent=t.n;
+  $('lb1').textContent=t.l1; $('lb2').textContent=t.l2;
+  $('calcSteps').innerHTML=''; $('in1').value=''; $('in2').value='';
+}
+['V','I','R'].forEach(k=>{
+  const g=$('c'+k);
+  g.addEventListener('click',()=>setPick(k));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPick(k);}});
+});
+
+$('calcBtn').onclick=()=>{
+  const t=TRI[pick];
+  const a=parseFloat($('in1').value), b=parseFloat($('in2').value);
+  if(isNaN(a)||isNaN(b)||b===0){
+    $('calcSteps').innerHTML='<li><div class="st">กรอกตัวเลขให้ครบทั้งสองช่องก่อน</div></li>';
+    return;
+  }
+  const ans=t.f(a,b);
+  const n1=t.l1.split(' ')[0]+' '+t.l1.match(/[A-Zก-๙]+/)[0];
+  const steps=[
+    {st:'จดสิ่งที่โจทย์ให้มา', sm:t.l1+' = '+nice(a)+'\n'+t.l2+' = '+nice(b)},
+    {st:'ดูว่าโจทย์ถามหาอะไร', sm:t.h.replace('กำลัง','')},
+    {st:'ปิดตัวที่หาในสามเหลี่ยม ได้สูตร', sm:t.e},
+    {st:'แทนค่า', sm:nice(a)+' '+t.op+' '+nice(b)},
+    {st:'ตอบพร้อมหน่วย', sm:'= '+nice(Math.round(ans*1000)/1000)+' '+t.u}
+  ];
+  $('calcSteps').innerHTML=steps.map(s=>
+    '<li><div class="st">'+s.st+'</div><div class="sm">'+s.sm+'</div></li>').join('');
+};
+
+/* ---------- ฝึกทำโจทย์ ---------- */
+const RS=[2,3,4,5,6,8,10,12,20], IS=[0.5,1,1.5,2,3];
+let cur=null, nQ=0, nOK=0;
+function newQ(){
+  const R=RS[Math.floor(Math.random()*RS.length)];
+  const I=IS[Math.floor(Math.random()*IS.length)];
+  const V=Math.round(I*R*100)/100;
+  const k=['V','I','R'][Math.floor(Math.random()*3)];
+  let txt,ans,unit,sol;
+  if(k==='I'){
+    txt='ถ่าน '+nice(V)+' โวลต์ ต่อกับตัวต้านทาน '+nice(R)+' โอห์ม จะมีกระแสไหลกี่แอมแปร์';
+    ans=I; unit='A';
+    sol='I = V ÷ R\n  = '+nice(V)+' ÷ '+nice(R)+'\n  = '+nice(I)+' แอมแปร์';
+  }else if(k==='V'){
+    txt='กระแส '+nice(I)+' แอมแปร์ ไหลผ่านตัวต้านทาน '+nice(R)+' โอห์ม แรงดันตกคร่อมกี่โวลต์';
+    ans=V; unit='V';
+    sol='V = I × R\n  = '+nice(I)+' × '+nice(R)+'\n  = '+nice(V)+' โวลต์';
+  }else{
+    txt='แรงดัน '+nice(V)+' โวลต์ ทำให้เกิดกระแส '+nice(I)+' แอมแปร์ ตัวต้านทานมีค่ากี่โอห์ม';
+    ans=R; unit='Ω';
+    sol='R = V ÷ I\n  = '+nice(V)+' ÷ '+nice(I)+'\n  = '+nice(R)+' โอห์ม';
+  }
+  cur={ans,unit,sol};
+  $('qTxt').textContent=txt;
+  $('qIn').value=''; $('qFb').textContent=''; $('qFb').className='qfb';
+  $('qSol').textContent=''; $('qSol').classList.remove('on');
+  $('qIn').focus();
+}
+$('qCheck').onclick=()=>{
+  if(!cur) return;
+  const v=parseFloat($('qIn').value);
+  if(isNaN(v)){ $('qFb').className='qfb bad'; $('qFb').textContent='กรอกเป็นตัวเลขก่อน'; return; }
+  nQ++;
+  const ok=Math.abs(v-cur.ans)<Math.max(0.01,cur.ans*0.02);
+  if(ok){ nOK++; $('qFb').className='qfb good'; $('qFb').textContent='ถูกต้อง คำตอบคือ '+nice(cur.ans)+' '+cur.unit; }
+  else{ $('qFb').className='qfb bad'; $('qFb').textContent='ยังไม่ถูก ลองดูวิธีทำด้านล่าง แล้วทำข้อถัดไปอีกครั้ง'; }
+  $('qSol').textContent=cur.sol; $('qSol').classList.add('on');
+  $('score').textContent='ถูก '+nOK+' จาก '+nQ+' ข้อ';
+  cur=null;
+};
+$('qNext').onclick=newQ;
+$('qIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('qCheck').click();});
+
+setPick('V'); drawScene(); newQ();
+</script>
+</body>
+</html>
