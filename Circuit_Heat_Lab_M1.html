@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ห้องทดลองความร้อน — วงจรปิด วงจรเปิด ลัดวงจร</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#131110;
+  --panel:#1D1A17;
+  --panel2:#262119;
+  --stroke:rgba(240,169,59,.16);
+  --text:#EFE7DB;
+  --muted:#9C9086;
+  --cool:#6F8FA6;
+  --amber:#F0A93B;
+  --danger:#E4442C;
+  --ok:#6FCF97;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(130% 80% at 50% -10%, #241E19 0%, var(--bg) 60%);
+  color:var(--text);
+  font-family:'IBM Plex Sans Thai Looped','Sarabun','Noto Sans Thai',sans-serif;
+  font-size:16px;line-height:1.65;padding:22px 16px 60px;
+}
+.wrap{max-width:1180px;margin:0 auto}
+
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.22em;
+  color:var(--amber);text-transform:uppercase;margin-bottom:8px;
+}
+h1{font-family:'Anuphan',sans-serif;font-weight:700;
+  font-size:clamp(25px,4.6vw,40px);line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:62ch;margin:0;font-size:15px}
+
+.lab{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:22px}
+@media(max-width:920px){.lab{grid-template-columns:1fr}}
+
+.card{background:var(--panel);border:1px solid var(--stroke);border-radius:14px;padding:18px}
+.card h2{font-family:'Anuphan',sans-serif;font-size:16px;font-weight:600;margin:0 0 14px;display:flex;align-items:center}
+.card h2 .num{font-family:'IBM Plex Mono',monospace;color:var(--amber);font-size:12px;margin-right:8px}
+
+.stage{background:#0E0C0B;border:1px solid var(--stroke);border-radius:10px;padding:6px}
+svg{display:block;width:100%;height:auto}
+
+/* มาตรวัด */
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.meter{background:var(--panel2);border:1px solid var(--stroke);border-radius:9px;padding:9px 11px}
+.meter .lbl{font-size:11.5px;color:var(--muted)}
+.meter .val{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:19px;margin-top:1px}
+.meter .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:2px}
+
+/* กราฟ */
+.chartwrap{margin-top:14px;background:#0E0C0B;border:1px solid var(--stroke);border-radius:10px;padding:10px 12px 6px}
+.chartwrap .ct{display:flex;align-items:baseline;gap:10px;font-size:12px;color:var(--muted);margin-bottom:4px}
+.chartwrap .ct b{font-family:'Anuphan',sans-serif;color:var(--text);font-size:13px;font-weight:600}
+canvas{display:block;width:100%;height:120px}
+
+/* คำตัดสิน */
+.verdict{margin-top:14px;border-radius:10px;padding:13px 15px;border-left:3px solid var(--cool);background:rgba(111,143,166,.10)}
+.verdict.ok{border-color:var(--ok);background:rgba(111,207,151,.10)}
+.verdict.warn{border-color:var(--amber);background:rgba(240,169,59,.10)}
+.verdict.bad{border-color:var(--danger);background:rgba(228,68,44,.12)}
+.tag{
+  display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11px;
+  letter-spacing:.14em;padding:2px 8px;border-radius:4px;border:1px solid currentColor;margin-bottom:6px;
+}
+.verdict .vt{font-family:'Anuphan',sans-serif;font-weight:600;font-size:16.5px}
+.verdict.ok .vt,.verdict.ok .tag{color:var(--ok)}
+.verdict.warn .vt,.verdict.warn .tag{color:var(--amber)}
+.verdict.bad .vt,.verdict.bad .tag{color:var(--danger)}
+.verdict .vw{margin-top:5px;font-size:14.5px;opacity:.93}
+.verdict .vy{margin-top:8px;padding-top:8px;border-top:1px dashed var(--stroke);font-size:13.5px;color:var(--muted)}
+.verdict .vy b{color:var(--text);font-weight:600}
+
+/* สวิตช์อาการ */
+.fault{
+  display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;
+  background:var(--panel2);border:1px solid var(--stroke);margin-bottom:9px;cursor:pointer;
+  width:100%;text-align:left;font-family:inherit;font-size:14px;color:var(--text);
+  transition:border-color .14s,background .14s;
+}
+.fault:hover{border-color:rgba(240,169,59,.45)}
+.fault:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.fault .sw{
+  flex:none;width:40px;height:22px;border-radius:11px;background:#3A322A;
+  position:relative;transition:background .16s;
+}
+.fault .sw::after{
+  content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;
+  background:var(--muted);transition:transform .16s,background .16s;
+}
+.fault[aria-pressed="true"]{border-color:var(--danger);background:rgba(228,68,44,.10)}
+.fault[aria-pressed="true"] .sw{background:rgba(228,68,44,.45)}
+.fault[aria-pressed="true"] .sw::after{transform:translateX(18px);background:#FFB9AC}
+.fault.safe[aria-pressed="true"]{border-color:var(--ok);background:rgba(111,207,151,.10)}
+.fault.safe[aria-pressed="true"] .sw{background:rgba(111,207,151,.4)}
+.fault.safe[aria-pressed="true"] .sw::after{background:#BFF0D6}
+.fault .txt{flex:1}
+.fault .txt small{display:block;font-size:11.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace}
+
+.divider{font-size:12px;color:var(--muted);margin:16px 0 9px;letter-spacing:.05em;
+  display:flex;align-items:center;gap:9px}
+.divider::after{content:'';flex:1;height:1px;background:var(--stroke)}
+
+.reset{width:100%;margin-top:6px;padding:11px;border-radius:9px;cursor:pointer;
+  font-family:'Anuphan',sans-serif;font-weight:600;font-size:14px;
+  background:rgba(240,169,59,.14);border:1px solid rgba(240,169,59,.45);color:#FFD79A}
+.reset:hover{background:rgba(240,169,59,.22)}
+
+/* บันทึกเหตุการณ์ */
+.log{margin-top:18px}
+.log ul{list-style:none;margin:0;padding:0;max-height:190px;overflow:auto}
+.log li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px}
+.log li .t{font-family:'IBM Plex Mono',monospace;color:var(--muted);flex:none;width:52px}
+.log li.hot{color:#FFC98C}
+.log li.fire{color:#FF9E8A}
+.log .empty{color:var(--muted);font-size:13.5px;padding:6px 0}
+
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--stroke);color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="eyebrow">หน่วยที่ 2 · บทที่ 2 · วงจรปิด วงจรเปิด ลัดวงจร</div>
+<h1>ห้องทดลองความร้อน</h1>
+<p class="sub">บทนี้ไม่ใช่แค่ดูว่าหลอดติดหรือดับ แต่ดูว่า <b>สายไฟร้อนขึ้นเท่าไรในแต่ละวินาที</b> ลองสร้างอาการเสียแต่ละแบบ แล้วเฝ้าดูอุณหภูมิ นี่คือเหตุผลว่าทำไมไฟฟ้าลัดวงจรถึงทำให้บ้านไหม้ได้</p>
+
+<div class="lab">
+
+  <!-- เวที -->
+  <section class="card">
+    <h2><span class="num">A</span>วงจรจำลอง ถ่าน 6 โวลต์</h2>
+
+    <div class="stage">
+      <svg id="scene" viewBox="0 0 620 310" role="img" aria-label="แผนภาพวงจรพร้อมจุดเสียหาย">
+        <defs>
+          <radialGradient id="lg"><stop offset="0%" stop-color="#FFE9A8"/><stop offset="55%" stop-color="#FFC24D" stop-opacity=".5"/><stop offset="100%" stop-color="#FF9E2C" stop-opacity="0"/></radialGradient>
+          <radialGradient id="hs"><stop offset="0%" stop-color="#FF7A4A" stop-opacity=".95"/><stop offset="100%" stop-color="#FF7A4A" stop-opacity="0"/></radialGradient>
+        </defs>
+
+        <!-- สายไฟบน -->
+        <path id="w1" class="w" d="M 90 80 L 190 80"/>
+        <path id="w2" class="w" d="M 270 80 L 330 80"/>
+        <path id="w3" class="w" d="M 360 80 L 520 80"/>
+        <!-- สายไฟล่าง -->
+        <path id="w4" class="w" d="M 520 240 L 90 240"/>
+        <!-- แบตเตอรี่ (ซ้าย) -->
+        <path id="w5" class="w" d="M 90 80 L 90 130"/>
+        <path id="w6" class="w" d="M 90 190 L 90 240"/>
+
+        <g id="bat">
+          <line class="s" x1="66" y1="134" x2="114" y2="134"/>
+          <line class="s" x1="78" y1="150" x2="102" y2="150"/>
+          <line class="s" x1="66" y1="166" x2="114" y2="166"/>
+          <line class="s" x1="78" y1="182" x2="102" y2="182"/>
+        </g>
+        <text class="cap" x="90" y="272" text-anchor="middle">ถ่าน 6 V</text>
+
+        <!-- จุดต่อขั้วถ่าน -->
+        <circle id="jointHot" cx="90" cy="80" r="26" fill="url(#hs)" opacity="0"/>
+        <circle id="joint" cx="90" cy="80" r="6" fill="#0E0C0B" stroke="#6F8FA6" stroke-width="3"/>
+        <text id="capJoint" class="cap sm" x="90" y="56" text-anchor="middle">จุดต่อ</text>
+
+        <!-- สวิตช์ -->
+        <circle class="s" cx="190" cy="80" r="4.5" fill="#0E0C0B"/>
+        <circle class="s" cx="270" cy="80" r="4.5" fill="#0E0C0B"/>
+        <line id="lever" class="s" x1="190" y1="80" x2="270" y2="80"/>
+        <text id="capSw" class="cap sm" x="230" y="52" text-anchor="middle">สวิตช์ ON</text>
+
+        <!-- จุดสายขาด -->
+        <path id="cutA" class="w" d="M 330 80 L 345 80"/>
+        <path id="cutB" class="w" d="M 345 80 L 360 80"/>
+        <path id="cutMark" d="M 338 68 L 346 80 L 338 92 M 354 68 L 346 80 L 354 92"
+              stroke="#E4442C" stroke-width="3" fill="none" stroke-linecap="round" opacity="0"/>
+        <text id="capCut" class="cap sm" x="345" y="112" text-anchor="middle">จุด A</text>
+
+        <!-- สะพานลัดวงจร -->
+        <path id="bridge" class="w" d="M 430 80 L 430 240" opacity="0"/>
+        <text id="capShort" class="cap sm" x="430" y="168" text-anchor="middle" opacity="0">สายแตะกัน</text>
+
+        <!-- หลอดไฟ -->
+        <path id="w7" class="w" d="M 520 80 L 520 132"/>
+        <path id="w8" class="w" d="M 520 188 L 520 240"/>
+        <circle id="glow" cx="520" cy="160" r="58" fill="url(#lg)" opacity="0"/>
+        <circle id="bulb" class="s" cx="520" cy="160" r="26" fill="#0E0C0B"/>
+        <line id="f1" class="s" x1="502" y1="142" x2="538" y2="178"/>
+        <line id="f2" class="s" x1="538" y1="142" x2="502" y2="178"/>
+        <text class="cap" x="520" y="272" text-anchor="middle">หลอดไฟ 6 V</text>
+
+        <!-- เบรกเกอร์ -->
+        <g id="brk">
+          <rect x="286" y="226" width="60" height="28" rx="6" class="s" fill="#0E0C0B"/>
+          <text id="brkT" class="cap sm" x="316" y="245" text-anchor="middle" fill="#9C9086">2 A</text>
+        </g>
+        <text id="capBrk" class="cap sm" x="316" y="282" text-anchor="middle">เบรกเกอร์</text>
+
+        <!-- ควันและไฟ -->
+        <g id="fire" opacity="0">
+          <path d="M 240 240 q -8 -22 6 -32 q -2 14 8 18 q 8 -12 2 -26 q 20 14 14 34 z"
+                fill="#FF6B3D"/>
+          <path d="M 246 240 q -4 -12 3 -17 q -1 8 4 10 q 4 -7 1 -14 q 11 8 8 21 z" fill="#FFD166"/>
+        </g>
+        <g id="electrons"></g>
+      </svg>
+    </div>
+
+    <div class="meters">
+      <div class="meter"><div class="lbl">กระแส I</div><div class="val" id="mI">0.00<small>A</small></div></div>
+      <div class="meter"><div class="lbl">อุณหภูมิสายไฟ</div><div class="val" id="mT">30<small>°C</small></div></div>
+      <div class="meter"><div class="lbl">เวลาที่ผ่านไป</div><div class="val" id="mS">0<small>วิ</small></div></div>
+    </div>
+
+    <div class="chartwrap">
+      <div class="ct"><b>อุณหภูมิสายไฟตามเวลา</b><span>เส้นประแดง = 200 องศา จุดที่ฉนวนเริ่มละลาย</span></div>
+      <canvas id="chart" width="900" height="240"></canvas>
+    </div>
+
+    <div class="verdict" id="verdict">
+      <span class="tag" id="vTag">วงจรปิด</span>
+      <div class="vt" id="vTitle">วงจรทำงานปกติ</div>
+      <div class="vw" id="vWhat"></div>
+      <div class="vy" id="vWhy"></div>
+    </div>
+  </section>
+
+  <!-- แผงควบคุม -->
+  <section class="card">
+    <h2><span class="num">B</span>สร้างอาการเสีย</h2>
+
+    <button class="fault safe" id="fSw"     aria-pressed="true"><span class="sw"></span><span class="txt">สวิตช์ต่อวงจรอยู่<small>ปิดสวิตช์เมื่อไรก็ได้</small></span></button>
+
+    <div class="divider">อาการเสียที่ทำให้ไฟดับ</div>
+    <button class="fault" id="fCut"    aria-pressed="false"><span class="sw"></span><span class="txt">สายไฟขาดที่จุด A<small>เช่น หนูกัด หรือสายเก่าหัก</small></span></button>
+    <button class="fault" id="fBulb"   aria-pressed="false"><span class="sw"></span><span class="txt">หลอดไฟไส้ขาด<small>ตัวหลอดเสียเอง</small></span></button>
+
+    <div class="divider">อาการเสียที่ทำให้เกิดความร้อน</div>
+    <button class="fault" id="fLoose"  aria-pressed="false"><span class="sw"></span><span class="txt">จุดต่อขั้วถ่านหลวม<small>เพิ่มความต้านทาน 4 โอห์ม</small></span></button>
+    <button class="fault" id="fShort"  aria-pressed="false"><span class="sw"></span><span class="txt">สายบวกกับสายลบแตะกัน<small>ไฟฟ้าลัดวงจร</small></span></button>
+
+    <div class="divider">ตัวป้องกัน</div>
+    <button class="fault safe" id="fBrk" aria-pressed="true"><span class="sw"></span><span class="txt">ติดตั้งเบรกเกอร์ 2 A<small>ลองปิดดู แล้วเทียบผลกัน</small></span></button>
+
+    <button class="reset" id="reset">เริ่มการทดลองใหม่ ตั้งอุณหภูมิกลับเป็น 30 องศา</button>
+
+    <div class="log">
+      <div class="divider">บันทึกเหตุการณ์</div>
+      <ul id="logList"><li class="empty">ยังไม่มีเหตุการณ์ ลองเปิดอาการเสียดู</li></ul>
+    </div>
+  </section>
+</div>
+
+<footer>
+  แบบจำลองนี้คำนวณกระแสจาก I = E ÷ R และคำนวณความร้อนจากกำลังไฟฟ้าที่สูญเสียในสายไฟ P = I² × R
+  ตัวเลขปรับให้เห็นผลภายในเวลาไม่กี่วินาที ของจริงใช้เวลานานกว่านี้ แต่แนวโน้มเป็นไปในทางเดียวกัน
+</footer>
+
+</div>
+
+<script>
+/* ---------- ค่าคงที่ของวงจร ---------- */
+const E = 6;          // โวลต์
+const R_WIRE = 0.4;   // โอห์ม
+const R_LAMP = 12;    // โอห์ม
+const R_LOOSE = 4;    // โอห์ม เมื่อจุดต่อหลวม
+const I_LAMP = 0.5;   // แอมป์ ที่หลอดออกแบบไว้
+const I_BRK = 2;      // พิกัดเบรกเกอร์
+const T_AMB = 30;     // อุณหภูมิห้อง
+
+const f = {sw:true, cut:false, bulb:false, loose:false, short:false, brk:true};
+let T = T_AMB, tJoint = T_AMB, t = 0, tripped = false, burned = false;
+let hist = [];
+const logged = new Set();
+
+const $ = id=>document.getElementById(id);
+
+/* ---------- ปุ่ม ---------- */
+const btns = {sw:'fSw', cut:'fCut', bulb:'fBulb', loose:'fLoose', short:'fShort', brk:'fBrk'};
+Object.entries(btns).forEach(([k,id])=>{
+  $(id).addEventListener('click',()=>{
+    f[k]=!f[k];
+    $(id).setAttribute('aria-pressed',String(f[k]));
+    if(k==='brk'||k==='short'||k==='cut'||k==='sw') tripped=false;
+    if(k==='bulb') burned=false;
+    addLog(f[k] ? labelOn(k) : labelOff(k));
+  });
+});
+function labelOn(k){return {sw:'ต่อสวิตช์ วงจรปิด',cut:'ตัดสายไฟที่จุด A',bulb:'ทำให้หลอดไส้ขาด',
+  loose:'ทำให้จุดต่อหลวม',short:'ทำให้สายบวกลบแตะกัน',brk:'ติดตั้งเบรกเกอร์'}[k];}
+function labelOff(k){return {sw:'ปิดสวิตช์ วงจรเปิด',cut:'ต่อสายที่จุด A กลับ',bulb:'เปลี่ยนหลอดใหม่',
+  loose:'ขันจุดต่อให้แน่น',short:'แยกสายออกจากกัน',brk:'ถอดเบรกเกอร์ออก'}[k];}
+
+$('reset').addEventListener('click',()=>{
+  T=T_AMB; tJoint=T_AMB; t=0; tripped=false; burned=false; hist=[]; logged.clear();
+  $('logList').innerHTML='<li class="empty">ยังไม่มีเหตุการณ์ ลองเปิดอาการเสียดู</li>';
+});
+
+function addLog(msg, cls){
+  const ul=$('logList');
+  const e=ul.querySelector('.empty'); if(e) e.remove();
+  const li=document.createElement('li');
+  if(cls) li.className=cls;
+  li.innerHTML='<span class="t">'+t.toFixed(1)+' วิ</span><span>'+msg+'</span>';
+  ul.prepend(li);
+  while(ul.children.length>40) ul.lastChild.remove();
+}
+function once(key,msg,cls){ if(!logged.has(key)){ logged.add(key); addLog(msg,cls);} }
+
+/* ---------- ฟิสิกส์ ---------- */
+function solve(){
+  const open = !f.sw || f.cut || (f.bulb && !f.short) || tripped || burned;
+  // หมายเหตุ: ถ้าหลอดขาดแต่สายแตะกัน ไฟยังลัดผ่านสะพานได้ จึงยังไม่ถือว่าวงจรเปิด
+  if(open) return {I:0, R:null, open:true};
+  let R = R_WIRE + (f.loose ? R_LOOSE : 0) + (f.short ? 0 : R_LAMP);
+  return {I: E/R, R, open:false};
+}
+
+function step(dt){
+  const s = solve();
+  let I = s.I;
+
+  if(f.brk && I > I_BRK && !tripped){
+    tripped = true;
+    once('trip','เบรกเกอร์ตัดวงจร กระแสถึง '+I.toFixed(1)+' A','hot');
+    I = 0;
+  }
+  if(!f.brk && !f.short && !f.bulb && I > I_LAMP*1.5 && !burned){
+    burned = true; once('burn','หลอดไส้ขาด เพราะกระแสเกินที่ทนได้');
+    I = 0;
+  }
+
+  t += dt;
+
+  // ความร้อนสายไฟ  P = I²R  →  อุณหภูมิเป้าหมาย
+  const Ttar = T_AMB + 22 * I * I;
+  T += (Ttar - T) * Math.min(1, dt/2.5);
+  // ความร้อนที่จุดต่อหลวม (มวลน้อย ร้อนเร็วกว่า)
+  const Jtar = T_AMB + (f.loose ? 300 * I * I : 0);
+  tJoint += (Jtar - tJoint) * Math.min(1, dt/1.2);
+
+  if(T>=60)  once('t60','สายไฟเริ่มอุ่นจนรู้สึกได้','hot');
+  if(T>=120) once('t120','สายไฟร้อนจนจับไม่ได้','hot');
+  if(T>=200) once('t200','ฉนวนพลาสติกเริ่มอ่อนตัวและมีควัน','hot');
+  if(T>=300) once('t300','ฉนวนติดไฟ เกิดเพลิงไหม้','fire');
+  if(tJoint>=80) once('j80','จุดต่อหลวมร้อนเกิน 80 องศา ทั้งที่หลอดยังหรี่','hot');
+
+  hist.push({t, T});
+  if(hist.length>600) hist.shift();
+  draw(s, I);
+}
+
+/* ---------- วาดผล ---------- */
+function draw(s, I){
+  const open = I<=0;
+  const short = f.short && !open;
+  const bright = (!open && !f.short) ? Math.min(1, I/I_LAMP) : 0;
+
+  $('mI').innerHTML = I.toFixed(2)+'<small>A</small>';
+  $('mT').innerHTML = Math.round(T)+'<small>°C</small>';
+  $('mS').innerHTML = t.toFixed(0)+'<small>วิ</small>';
+  $('mT').style.color = T>=200?'#E4442C':T>=60?'#F0A93B':'#EFE7DB';
+
+  // สีสายไฟตามอุณหภูมิ
+  const c = heatColor(T);
+  document.querySelectorAll('#scene .w').forEach(w=>{
+    w.setAttribute('stroke', open ? '#5C5450' : c);
+    w.setAttribute('stroke-width','4'); w.setAttribute('fill','none');
+    w.setAttribute('stroke-linecap','round');
+  });
+  document.querySelectorAll('#scene .s').forEach(e=>{
+    e.setAttribute('stroke', open ? '#5C5450' : c);
+    if(!e.getAttribute('stroke-width')) e.setAttribute('stroke-width','3.2');
+    e.setAttribute('stroke-linecap','round');
+    if(e.tagName!=='rect'&&e.tagName!=='circle') e.setAttribute('fill','none');
+  });
+  document.querySelectorAll('#scene .cap').forEach(e=>{
+    e.setAttribute('fill','#9C9086');
+    e.setAttribute('font-family',"'IBM Plex Sans Thai Looped',sans-serif");
+    e.setAttribute('font-size', e.classList.contains('sm')?'12':'12.5');
+  });
+
+  // สวิตช์
+  $('lever').setAttribute('x2', f.sw?'270':'262');
+  $('lever').setAttribute('y2', f.sw?'80':'52');
+  $('capSw').textContent = f.sw ? 'สวิตช์ ON — วงจรปิด' : 'สวิตช์ OFF — วงจรเปิด';
+
+  // สายขาด
+  $('cutMark').setAttribute('opacity', f.cut?1:0);
+  $('cutA').setAttribute('opacity', f.cut?0:1);
+  $('cutB').setAttribute('opacity', f.cut?0:1);
+
+  // สะพานลัดวงจร
+  $('bridge').setAttribute('opacity', f.short?1:0);
+  $('capShort').setAttribute('opacity', f.short?1:0);
+
+  // จุดต่อหลวม
+  $('joint').setAttribute('stroke', f.loose ? heatColor(tJoint) : (open?'#5C5450':c));
+  $('joint').setAttribute('stroke-dasharray', f.loose?'4 3':'');
+  $('jointHot').setAttribute('opacity', f.loose ? Math.min(.9,(tJoint-T_AMB)/70) : 0);
+  $('capJoint').textContent = f.loose ? ('จุดต่อหลวม '+Math.round(tJoint)+'°C') : 'จุดต่อแน่น';
+
+  // หลอด
+  $('glow').setAttribute('opacity', (bright*0.95).toFixed(2));
+  if(f.bulb || burned){
+    $('f1').setAttribute('x1',502);$('f1').setAttribute('y1',160);$('f1').setAttribute('x2',516);$('f1').setAttribute('y2',166);
+    $('f2').setAttribute('x1',538);$('f2').setAttribute('y1',160);$('f2').setAttribute('x2',524);$('f2').setAttribute('y2',154);
+    $('f1').setAttribute('stroke','#E4442C');$('f2').setAttribute('stroke','#E4442C');
+    $('bulb').setAttribute('stroke','#E4442C');
+  }else{
+    $('f1').setAttribute('x1',502);$('f1').setAttribute('y1',142);$('f1').setAttribute('x2',538);$('f1').setAttribute('y2',178);
+    $('f2').setAttribute('x1',538);$('f2').setAttribute('y1',142);$('f2').setAttribute('x2',502);$('f2').setAttribute('y2',178);
+  }
+
+  // เบรกเกอร์
+  $('brk').setAttribute('opacity', f.brk?1:.2);
+  $('brkT').textContent = tripped ? 'ตัด' : '2 A';
+  $('brkT').setAttribute('fill', tripped?'#E4442C':'#9C9086');
+  $('capBrk').textContent = f.brk ? (tripped?'เบรกเกอร์ตัดแล้ว':'เบรกเกอร์ พร้อมทำงาน') : 'ไม่มีเบรกเกอร์';
+
+  // ไฟไหม้
+  $('fire').setAttribute('opacity', T>=300?1:0);
+
+  // อิเล็กตรอน
+  drawDots(I, short);
+
+  verdict(I, open, short, bright);
+  chart();
+}
+
+function heatColor(T){
+  if(T<=40) return '#6F8FA6';
+  if(T<=90){ const k=(T-40)/50; return mix('#6F8FA6','#F0A93B',k); }
+  if(T<=220){ const k=(T-90)/130; return mix('#F0A93B','#E4442C',k); }
+  const k=Math.min(1,(T-220)/180); return mix('#E4442C','#FFF0C2',k);
+}
+function mix(a,b,k){
+  const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+  const A=p(a),B=p(b);
+  return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('');
+}
+
+/* จุดอิเล็กตรอน */
+let dotsKey='';
+function drawDots(I, short){
+  const path = short
+    ? 'M 90 80 L 430 80 L 430 240 L 90 240 Z'
+    : 'M 90 80 L 520 80 L 520 240 L 90 240 Z';
+  const dur = I<=0 ? 0 : Math.max(0.35, Math.min(9, 3.0/I));
+  const key = path+'|'+dur.toFixed(2);
+  if(key===dotsKey) return;
+  dotsKey=key;
+  const box=$('electrons'); box.innerHTML='';
+  if(I<=0) return;
+  const n=12;
+  for(let i=0;i<n;i++){
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('r','4'); c.setAttribute('fill','#FFD470');
+    const m=document.createElementNS('http://www.w3.org/2000/svg','animateMotion');
+    m.setAttribute('path',path); m.setAttribute('dur',dur+'s');
+    m.setAttribute('repeatCount','indefinite');
+    m.setAttribute('begin',(-i*dur/n).toFixed(3)+'s');
+    c.appendChild(m); box.appendChild(c);
+  }
+}
+
+/* คำอธิบาย */
+function verdict(I, open, short, bright){
+  const v=$('verdict'); let tag,title,what,why,cls;
+  if(short && I>0){
+    cls='bad'; tag='ลัดวงจร';
+    title='ไฟฟ้าลัดวงจร กระแส '+I.toFixed(1)+' แอมป์';
+    what='ไฟเจอทางลัดที่ไม่ต้องผ่านหลอด จึงไม่มีอะไรมากั้น กระแสพุ่งขึ้นทันทีและสายไฟกำลังร้อนขึ้นเรื่อย ๆ';
+    why='<b>เทียบกับตอนปกติ</b> วงจรปกติมีกระแส 0.48 A แต่ตอนนี้มี '+I.toFixed(1)+' A มากกว่าเดิมราว '+Math.round(I/0.48)+' เท่า ความร้อนเพิ่มตามกำลังสอง จึงร้อนเร็วมาก';
+  } else if(tripped){
+    cls='ok'; tag='เบรกเกอร์ตัด';
+    title='เบรกเกอร์ทำงาน วงจรถูกตัดแล้ว';
+    what='กระแสเกิน 2 แอมป์ เบรกเกอร์จึงตัดวงจรก่อนที่สายไฟจะร้อนจนอันตราย';
+    why='<b>ลองเทียบดู</b> ปิดสวิตช์เบรกเกอร์ในแผงขวา แล้วทำลัดวงจรอีกครั้ง จะเห็นว่าอุณหภูมิพุ่งขึ้นไม่หยุด';
+  } else if(burned || f.bulb){
+    cls='warn'; tag='วงจรเปิด';
+    title='หลอดไฟไส้ขาด';
+    what='ไส้หลอดขาดทำให้ทางเดินไฟขาดตอนที่ตัวหลอด ไฟจึงไหลไม่ครบรอบ';
+    why='<b>ข้อสังเกต</b> หลอดที่ไส้ขาดทำให้วงจรเปิด ไม่ใช่ลัดวงจร สายไฟจึงไม่ร้อน ปลอดภัย';
+  } else if(!f.sw){
+    cls='warn'; tag='วงจรเปิด';
+    title='สวิตช์ตัดวงจรอยู่';
+    what='อุปกรณ์ทุกอย่างยังดีหมด แต่สวิตช์ทำให้ทางเดินขาดตอน ไฟจึงไม่ไหล';
+    why='<b>ย้ำอีกครั้ง</b> สวิตช์ OFF เรียกว่าวงจรเปิด เพราะวงกลมเปิดออกมีช่องขาด';
+  } else if(f.cut){
+    cls='warn'; tag='วงจรเปิด';
+    title='สายไฟขาดที่จุด A';
+    what='ทางเดินไฟขาดตรงกลาง ไฟจึงไหลไม่ครบรอบ ทุกอย่างในวงจรหยุดทำงาน';
+    why='<b>สังเกตว่า</b> สายขาดทำให้ไฟดับเฉย ๆ ไม่อันตราย ต่างจากสายแตะกันซึ่งอันตรายมาก';
+  } else if(f.loose){
+    cls='warn'; tag='วงจรปิด';
+    title='ไฟติด แต่หรี่ และจุดต่อกำลังร้อน';
+    what='จุดต่อหลวมทำตัวเหมือนความต้านทานเพิ่มขึ้น กระแสเหลือ '+I.toFixed(2)+' A หลอดจึงหรี่ และความร้อนไปกองอยู่ที่จุดต่อ ตอนนี้ '+Math.round(tJoint)+' องศา';
+    why='<b>เรื่องจริงที่ต้องรู้</b> ปลั๊กหลวมหรือสายต่อไม่แน่นเป็นสาเหตุไฟไหม้ที่พบบ่อย เพราะร้อนเงียบ ๆ โดยไฟยังติดอยู่ คนจึงไม่ทันสังเกต';
+  } else {
+    cls='ok'; tag='วงจรปิด';
+    title='วงจรทำงานปกติ';
+    what='ไฟไหลครบรอบผ่านหลอดไฟ กระแส '+I.toFixed(2)+' A หลอดสว่าง '+Math.round(bright*100)+' เปอร์เซ็นต์ อุณหภูมิสายไฟคงที่';
+    why='<b>เหตุผลที่ไม่ร้อน</b> หลอดไฟทำหน้าที่กั้นไม่ให้กระแสไหลแรงเกินไป นี่คือหน้าที่ของโหลดในวงจร';
+  }
+  v.className='verdict '+cls;
+  $('vTag').textContent=tag; $('vTitle').textContent=title;
+  $('vWhat').textContent=what; $('vWhy').innerHTML=why;
+}
+
+/* กราฟอุณหภูมิ */
+const cv=$('chart'), ctx=cv.getContext('2d');
+function chart(){
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const tMax=400, span=30;
+  const t0=Math.max(0,t-span);
+
+  ctx.strokeStyle='rgba(255,255,255,.07)'; ctx.lineWidth=2;
+  [0,100,200,300,400].forEach(v=>{
+    const y=H-(v/tMax)*H;
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+  });
+  ctx.setLineDash([8,8]); ctx.strokeStyle='rgba(228,68,44,.55)';
+  const y2=H-(200/tMax)*H;
+  ctx.beginPath();ctx.moveTo(0,y2);ctx.lineTo(W,y2);ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle='rgba(255,255,255,.32)';
+  ctx.font='16px "IBM Plex Mono", monospace';
+  ctx.fillText('400°C',6,20); ctx.fillText('200°C',6,y2-6); ctx.fillText('30°C',6,H-8);
+
+  const pts=hist.filter(p=>p.t>=t0);
+  if(pts.length<2) return;
+  ctx.lineWidth=3; ctx.lineJoin='round';
+  ctx.strokeStyle=heatColor(T);
+  ctx.beginPath();
+  pts.forEach((p,i)=>{
+    const x=((p.t-t0)/span)*W, y=H-(Math.min(p.T,tMax)/tMax)*H;
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  });
+  ctx.stroke();
+}
+
+/* ---------- เดินเวลา ---------- */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.25,(now-last)/1000); last=now;
+  step(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

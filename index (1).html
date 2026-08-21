@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>วงจรไฟฟ้าเบื้องต้น — ห้องทดลองเสมือนจริง ม.1</title>
+<meta name="description" content="ชุดสื่อการสอนวงจรไฟฟ้าเบื้องต้น สำหรับนักเรียนชั้นมัธยมศึกษาปีที่ 1 ประกอบด้วยห้องทดลองเสมือนจริง 3 ชุดและคู่มือการสอน">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F1418;
+  --panel:#161E25;
+  --panel2:#1D272F;
+  --text:#E9EEF2;
+  --muted:#8B9BA7;
+  --stroke:rgba(233,238,242,.12);
+  --c1:#E8913C;   /* บทที่ 1 ทองแดง */
+  --c2:#E4442C;   /* บทที่ 2 ความร้อน */
+  --c3:#8FD9A8;   /* บทที่ 4-6 กระดาน */
+  --c4:#7FC3E0;   /* คู่มือ */
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    linear-gradient(rgba(233,238,242,.028) 1px,transparent 1px) 0 0/34px 34px,
+    linear-gradient(90deg,rgba(233,238,242,.028) 1px,transparent 1px) 0 0/34px 34px,
+    radial-gradient(120% 70% at 50% -8%, #1A242C 0%, var(--bg) 62%);
+  color:var(--text);
+  font-family:'IBM Plex Sans Thai Looped','Sarabun','Noto Sans Thai',sans-serif;
+  font-size:16px;line-height:1.7;
+  padding:26px 18px 70px;
+}
+.wrap{max-width:1080px;margin:0 auto}
+
+/* ---------- หัวเรื่อง ---------- */
+header{padding-bottom:26px;border-bottom:1px solid var(--stroke);margin-bottom:30px}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.24em;
+  color:var(--c1);text-transform:uppercase;margin-bottom:10px;
+}
+h1{
+  font-family:'Anuphan',sans-serif;font-weight:700;
+  font-size:clamp(28px,6vw,48px);line-height:1.14;margin:0 0 12px;letter-spacing:-.015em;
+}
+h1 span{display:block;font-size:.52em;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:6px}
+.lead{color:var(--muted);max-width:60ch;margin:0;font-size:15.5px}
+
+/* ---------- ตารางแผง ---------- */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:880px){.grid{grid-template-columns:1fr}}
+
+.lab{
+  display:flex;flex-direction:column;
+  background:var(--panel);border:1px solid var(--stroke);border-radius:16px;
+  padding:20px;text-decoration:none;color:inherit;
+  transition:border-color .18s, transform .18s, background .18s;
+}
+.lab:hover{border-color:var(--ac);transform:translateY(-3px);background:var(--panel2)}
+.lab:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+
+.lab .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.lab .no{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;
+  color:var(--ac);border:1px solid var(--ac);border-radius:5px;padding:2px 8px;
+}
+.lab .ch{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted);margin-left:auto}
+
+.mini{background:#0B1014;border:1px solid var(--stroke);border-radius:10px;margin-bottom:15px}
+.mini svg{display:block;width:100%;height:auto}
+
+.lab h2{font-family:'Anuphan',sans-serif;font-weight:700;font-size:20px;margin:0 0 6px;line-height:1.3}
+.lab .what{font-size:14px;color:var(--muted);margin:0 0 14px}
+
+.lab ul{list-style:none;margin:0 0 18px;padding:0;font-size:13.5px}
+.lab ul li{position:relative;padding-left:16px;margin-bottom:5px;color:var(--text);opacity:.86}
+.lab ul li::before{
+  content:'';position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:var(--ac);
+}
+.lab .go{
+  margin-top:auto;font-family:'Anuphan',sans-serif;font-weight:600;font-size:14.5px;
+  color:var(--ac);display:flex;align-items:center;gap:7px;
+}
+.lab .go .arw{transition:transform .18s}
+.lab:hover .go .arw{transform:translateX(4px)}
+
+/* ---------- คู่มือ ---------- */
+.guide{
+  margin-top:16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;
+  background:var(--panel);border:1px solid var(--stroke);border-left:3px solid var(--c4);
+  border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;
+  transition:border-color .18s,background .18s;
+}
+.guide:hover{background:var(--panel2)}
+.guide .gtxt{flex:1;min-width:240px}
+.guide h3{font-family:'Anuphan',sans-serif;font-weight:600;font-size:17px;margin:0 0 4px}
+.guide p{margin:0;font-size:13.5px;color:var(--muted)}
+.guide .gbtn{
+  font-family:'Anuphan',sans-serif;font-weight:600;font-size:14px;color:var(--c4);
+  border:1px solid var(--c4);border-radius:9px;padding:9px 18px;white-space:nowrap;
+}
+
+/* ---------- สำหรับครู ---------- */
+section.teach{margin-top:44px}
+.stitle{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;
+  color:var(--muted);text-transform:uppercase;
+  display:flex;align-items:center;gap:12px;margin-bottom:18px;
+}
+.stitle::after{content:'';flex:1;height:1px;background:var(--stroke)}
+
+.plan{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:760px){.plan{grid-template-columns:1fr}}
+.pcard{background:var(--panel);border:1px solid var(--stroke);border-radius:12px;padding:16px 18px}
+.pcard h4{font-family:'Anuphan',sans-serif;font-weight:600;font-size:15px;margin:0 0 7px}
+.pcard p{margin:0;font-size:13.5px;color:var(--muted)}
+.pcard p b{color:var(--text);font-weight:600}
+
+.safety{
+  margin-top:16px;background:rgba(228,68,44,.09);border:1px solid rgba(228,68,44,.35);
+  border-radius:12px;padding:16px 18px;
+}
+.safety h4{font-family:'Anuphan',sans-serif;font-weight:600;font-size:15px;margin:0 0 6px;color:#FF9E8A}
+.safety p{margin:0;font-size:13.5px;color:var(--text);opacity:.9}
+
+footer{
+  margin-top:44px;padding-top:18px;border-top:1px solid var(--stroke);
+  color:var(--muted);font-size:12.5px;display:flex;gap:18px;flex-wrap:wrap;
+}
+@media(prefers-reduced-motion:reduce){
+  .lab{transition:none}
+  .mini animateMotion{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">กลุ่มสาระวิทยาศาสตร์และเทคโนโลยี · ชั้นมัธยมศึกษาปีที่ 1</div>
+  <h1>วงจรไฟฟ้าเบื้องต้น<span>ห้องทดลองเสมือนจริง 3 ชุด พร้อมคู่มือการสอน</span></h1>
+  <p class="lead">เปิดจากมือถือหรือคอมพิวเตอร์ได้ทันที ไม่ต้องติดตั้งโปรแกรม ทุกตัวเลขในหน้าจอคำนวณจากกฎของโอห์มจริง ไม่ใช่ภาพจำลองสำเร็จรูป เลือกอุปกรณ์ผิด อุปกรณ์ก็เสียหายเหมือนของจริง</p>
+</header>
+
+<div class="grid">
+
+  <a class="lab" style="--ac:var(--c1)" href="Virtual_Circuit_Lab_M1.html">
+    <div class="top"><span class="no">ชุดที่ 1</span><span class="ch">บทที่ 1</span></div>
+    <div class="mini">
+      <svg viewBox="0 0 240 90" aria-hidden="true">
+        <path id="p1" d="M 30 26 L 210 26 L 210 64 L 30 64 Z" fill="none" stroke="#3E5262" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="24" y1="38" x2="36" y2="38" stroke="#E8913C" stroke-width="2.5"/>
+        <line x1="27" y1="46" x2="33" y2="46" stroke="#E8913C" stroke-width="2.5"/>
+        <line x1="24" y1="54" x2="36" y2="54" stroke="#E8913C" stroke-width="2.5"/>
+        <circle cx="210" cy="45" r="11" fill="#0B1014" stroke="#E8913C" stroke-width="2.5"/>
+        <circle cx="210" cy="45" r="20" fill="#E8913C" opacity=".16"/>
+        <circle r="3.4" fill="#FFD470"><animateMotion path="M 30 26 L 210 26 L 210 64 L 30 64 Z" dur="3.2s" repeatCount="indefinite"/></circle>
+        <circle r="3.4" fill="#FFD470"><animateMotion path="M 30 26 L 210 26 L 210 64 L 30 64 Z" dur="3.2s" begin="-1.1s" repeatCount="indefinite"/></circle>
+        <circle r="3.4" fill="#FFD470"><animateMotion path="M 30 26 L 210 26 L 210 64 L 30 64 Z" dur="3.2s" begin="-2.2s" repeatCount="indefinite"/></circle>
+      </svg>
+    </div>
+    <h2>แผงทดลองวงจรไฟฟ้า</h2>
+    <p class="what">องค์ประกอบ 5 อย่างของวงจรไฟฟ้า เลือกเองว่าจะใส่อะไรลงไปบ้าง</p>
+    <ul>
+      <li>เปลี่ยนลวดทองแดงเป็นลวดเหล็ก แล้วดูหลอดหรี่ลง</li>
+      <li>ใส่แบตเตอรี่ 9 V กับหลอด 3 V แล้วดูหลอดไส้ขาด</li>
+      <li>มีภารกิจให้ไล่ทำ 8 ข้อ ระบบติ๊กถูกให้เอง</li>
+    </ul>
+    <span class="go">เปิดห้องทดลอง <span class="arw">→</span></span>
+  </a>
+
+  <a class="lab" style="--ac:var(--c2)" href="Circuit_Heat_Lab_M1.html">
+    <div class="top"><span class="no">ชุดที่ 2</span><span class="ch">บทที่ 2</span></div>
+    <div class="mini">
+      <svg viewBox="0 0 240 90" aria-hidden="true">
+        <path d="M 22 76 L 62 74 L 96 68 L 124 54 L 148 34 L 176 18 L 218 12"
+              fill="none" stroke="#E4442C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 22 76 L 62 74 L 96 68 L 124 54 L 148 34 L 176 18 L 218 12 L 218 84 L 22 84 Z"
+              fill="#E4442C" opacity=".12"/>
+        <line x1="18" y1="44" x2="224" y2="44" stroke="#E4442C" stroke-width="1.6" stroke-dasharray="6 6" opacity=".55"/>
+        <text x="222" y="38" text-anchor="end" fill="#8B9BA7" font-family="'IBM Plex Mono',monospace" font-size="9">200°C</text>
+      </svg>
+    </div>
+    <h2>ห้องทดลองความร้อน</h2>
+    <p class="what">วงจรปิด วงจรเปิด และไฟฟ้าลัดวงจร โดยดูอุณหภูมิสายไฟที่เดินตามเวลาจริง</p>
+    <ul>
+      <li>ทำสายบวกลบแตะกัน แล้วเฝ้าดูอุณหภูมิพุ่งจนติดไฟ</li>
+      <li>เทียบผลระหว่างมีเบรกเกอร์กับไม่มีเบรกเกอร์</li>
+      <li>ทดลองจุดต่อหลวม อาการที่ไฟยังติดแต่ร้อนเงียบ ๆ</li>
+    </ul>
+    <span class="go">เปิดห้องทดลอง <span class="arw">→</span></span>
+  </a>
+
+  <a class="lab" style="--ac:var(--c3)" href="Circuit_Board_Lab_M1.html">
+    <div class="top"><span class="no">ชุดที่ 3</span><span class="ch">บทที่ 4–6</span></div>
+    <div class="mini">
+      <svg viewBox="0 0 240 90" aria-hidden="true">
+        <path d="M 30 22 L 210 22 M 30 68 L 210 68 M 30 22 L 30 68" fill="none" stroke="#3E5262" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M 96 22 L 96 68 M 162 22 L 162 68" fill="none" stroke="#3E5262" stroke-width="2.5"/>
+        <rect x="88" y="34" width="16" height="22" rx="4" fill="#D9C7A4" stroke="#8FD9A8" stroke-width="1.6"/>
+        <rect x="90" y="37" width="3" height="16" fill="#7A4A1E"/><rect x="95" y="37" width="3" height="16" fill="#1A1A1A"/><rect x="100" y="37" width="2.5" height="16" fill="#D22B2B"/>
+        <rect x="154" y="34" width="16" height="22" rx="4" fill="#D9C7A4" stroke="#8FD9A8" stroke-width="1.6"/>
+        <rect x="156" y="37" width="3" height="16" fill="#3FA34D"/><rect x="161" y="37" width="3" height="16" fill="#1A1A1A"/><rect x="166" y="37" width="2.5" height="16" fill="#E07A22"/>
+        <circle r="3" fill="#F2D06B"><animateMotion path="M 96 22 L 96 68" dur="1.1s" repeatCount="indefinite"/></circle>
+        <circle r="3" fill="#F2D06B"><animateMotion path="M 96 22 L 96 68" dur="1.1s" begin="-.55s" repeatCount="indefinite"/></circle>
+        <circle r="3" fill="#F2D06B"><animateMotion path="M 162 22 L 162 68" dur="2.6s" repeatCount="indefinite"/></circle>
+      </svg>
+    </div>
+    <h2>กระดานวงจร</h2>
+    <p class="what">วงจรอนุกรม ขนาน และผสม เลือกค่าตัวต้านทานเองแล้วดูขั้นตอนการคิดทีละขั้น</p>
+    <ul>
+      <li>สลับแท็บด้วยค่าเดิม เพื่อเทียบอนุกรมกับขนาน</li>
+      <li>โหมดผสมแสดงการยุบวงจรครบทุกขั้น</li>
+      <li>เปิดโหมดซ่อนคำตอบ ให้นักเรียนคำนวณเองก่อน</li>
+    </ul>
+    <span class="go">เปิดห้องทดลอง <span class="arw">→</span></span>
+  </a>
+
+</div>
+
+<a class="guide" href="Electric_Circuit_Teaching_Guide_M1.md" download>
+  <div class="gtxt">
+    <h3>คู่มือการสอน 9 บท พร้อมแบบฝึกและเฉลย</h3>
+    <p>แผนการสอน 13 คาบ ขั้นนำ ขั้นสอน กิจกรรม แบบฝึกทบทวนรายบท แบบทดสอบท้ายหน่วย 40 คะแนน และเกณฑ์การประเมิน</p>
+  </div>
+  <span class="gbtn">ดาวน์โหลด</span>
+</a>
+
+<section class="teach">
+  <div class="stitle">แนะนำการใช้ในชั้นเรียน</div>
+  <div class="plan">
+    <div class="pcard">
+      <h4>ใช้เป็นขั้นนำ ไม่ใช่ขั้นสรุป</h4>
+      <p>ให้นักเรียน<b>ทายผลก่อนกดทุกครั้ง</b> แล้วค่อยกดดู การทายผิดแล้วเห็นของจริงขัดแย้งกับที่คิด คือจุดที่ความเข้าใจเกิดขึ้นจริง ถ้าเฉลยก่อนแล้วค่อยให้ดู จะเหลือแค่การยืนยันสิ่งที่ครูพูด</p>
+    </div>
+    <div class="pcard">
+      <h4>ถ้ามีเครื่องไม่พอ</h4>
+      <p>ฉายจอหน้าชั้นแล้วให้นักเรียน<b>ผลัดกันออกมากด</b>ก็ได้ผลใกล้เคียงกัน สำคัญกว่าคือให้ทั้งห้องทายผลพร้อมกันก่อนกด อาจใช้วิธียกมือหรือชูกระดาษสี</p>
+    </div>
+    <div class="pcard">
+      <h4>ชุดที่ 3 ใช้แทนใบงานได้</h4>
+      <p>เปิดโหมด<b>ซ่อนคำตอบ</b> แล้วครูกำหนดค่า R ให้ทั้งห้องเหมือนกัน นักเรียนคำนวณลงสมุดแล้วพิมพ์ตรวจเอง ครูเดินดูสมุดว่าวิธีทำถูกหรือไม่ ไม่ใช่ดูแค่คำตอบ</p>
+    </div>
+    <div class="pcard">
+      <h4>ข้อจำกัดที่ควรบอกนักเรียน</h4>
+      <p>ในชุดที่ 2 <b>เวลาถูกเร่งให้เร็วกว่าของจริง</b> เพื่อให้เห็นผลภายในคาบเรียน ของจริงสายไฟใช้เวลานานกว่านี้กว่าจะร้อนถึงจุดติดไฟ ควรย้ำเพื่อไม่ให้เข้าใจผิดว่าลัดวงจรแล้วไหม้ใน 15 วินาทีเสมอ</p>
+    </div>
+  </div>
+
+  <div class="safety">
+    <h4>ประกาศก่อนเริ่มหน่วยการเรียนรู้ทุกครั้ง</h4>
+    <p>ห้ามทดลองกับปลั๊กไฟบ้าน 220 โวลต์เด็ดขาด ในห้องเรียนใช้ถ่านไฟฉายเท่านั้น ไฟบ้านแรงกว่าถ่านไฟฉายประมาณ 150 เท่า ทำให้เสียชีวิตได้ หากพบคนถูกไฟดูด ห้ามเข้าไปจับตัวโดยตรง ให้ตัดไฟที่เบรกเกอร์ก่อน แล้วเรียกผู้ใหญ่และโทร 1669</p>
+  </div>
+</section>
+
+<footer>
+  <span>ปรับเรียบเรียงจากเอกสาร หน่วยที่ 2 วงจรไฟฟ้าเบื้องต้น ให้เหมาะกับพื้นฐานของนักเรียนชั้น ม.1</span>
+  <span>เปิดได้ทั้งมือถือและคอมพิวเตอร์ ไม่ต้องติดตั้งโปรแกรม</span>
+</footer>
+
+</div>
+</body>
+</html>

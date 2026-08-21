@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>กระดานวงจร — อนุกรม ขนาน ผสม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --board:#1B2E26;
+  --board2:#16261F;
+  --panel:#23392F;
+  --panel2:#2B463A;
+  --chalk:#F1EFE4;
+  --muted:#9FB3A6;
+  --stroke:rgba(241,239,228,.14);
+  --yellow:#F2D06B;
+  --pink:#E9899B;
+  --blue:#7FC3E0;
+  --green:#8FD9A8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(120% 80% at 50% -5%, #22392F 0%, var(--board) 60%);
+  color:var(--chalk);
+  font-family:'IBM Plex Sans Thai Looped','Sarabun','Noto Sans Thai',sans-serif;
+  font-size:16px;line-height:1.65;padding:22px 16px 60px;
+}
+.wrap{max-width:1200px;margin:0 auto}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.22em;
+  color:var(--yellow);text-transform:uppercase;margin-bottom:8px}
+h1{font-family:'Anuphan',sans-serif;font-weight:700;font-size:clamp(25px,4.6vw,40px);
+  line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:64ch;margin:0;font-size:15px}
+
+/* แท็บ */
+.tabs{display:flex;gap:8px;margin:20px 0 0;flex-wrap:wrap}
+.tab{
+  font-family:'Anuphan',sans-serif;font-weight:600;font-size:15px;color:var(--muted);
+  background:transparent;border:1px solid var(--stroke);border-radius:10px;
+  padding:9px 18px;cursor:pointer;transition:.15s;
+}
+.tab:hover{color:var(--chalk);border-color:rgba(242,208,107,.5)}
+.tab:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.tab[aria-selected="true"]{background:rgba(242,208,107,.16);border-color:var(--yellow);color:var(--yellow)}
+.tab small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  letter-spacing:.08em;opacity:.7;font-weight:400}
+
+.lab{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin-top:18px}
+@media(max-width:960px){.lab{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--stroke);border-radius:14px;padding:18px}
+.card h2{font-family:'Anuphan',sans-serif;font-size:16px;font-weight:600;margin:0 0 14px;display:flex;align-items:center}
+.card h2 .num{font-family:'IBM Plex Mono',monospace;color:var(--yellow);font-size:12px;margin-right:8px}
+
+.stage{background:var(--board2);border:1px solid var(--stroke);border-radius:10px;padding:6px}
+svg{display:block;width:100%;height:auto}
+
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.meter{background:var(--panel2);border:1px solid var(--stroke);border-radius:9px;padding:9px 11px}
+.meter .lbl{font-size:11.5px;color:var(--muted)}
+.meter .val{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:19px;margin-top:1px}
+.meter.hidden .val{filter:blur(7px);user-select:none}
+
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid rgba(241,239,228,.08)}
+th{color:var(--muted);font-weight:500;font-size:12px;letter-spacing:.04em}
+th:first-child,td:first-child{text-align:left}
+td.mono{font-family:'IBM Plex Mono',monospace}
+tr.tot td{border-bottom:none;border-top:1px solid var(--stroke);color:var(--yellow);font-weight:600}
+.dotchip{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+
+.check{margin-top:12px;padding:10px 13px;border-radius:9px;font-size:13.5px;
+  background:rgba(143,217,168,.10);border-left:3px solid var(--green);color:var(--chalk)}
+.check b{color:var(--green)}
+
+/* ตัวเลือก */
+.row{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.row .rl{font-size:13.5px;color:var(--muted);width:78px;flex:none}
+.row .rl b{color:var(--chalk);font-weight:600;font-family:'IBM Plex Mono',monospace}
+.step{display:flex;align-items:center;gap:0;flex:1;
+  background:var(--panel2);border:1px solid var(--stroke);border-radius:9px;overflow:hidden}
+.step button{
+  width:36px;height:38px;flex:none;background:transparent;border:none;cursor:pointer;
+  color:var(--chalk);font-size:19px;font-family:'IBM Plex Mono',monospace;
+}
+.step button:hover{background:rgba(241,239,228,.08)}
+.step button:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
+.step .v{flex:1;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600}
+.step .v.off{color:var(--muted);font-weight:400}
+
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{font-family:'IBM Plex Mono',monospace;font-size:13.5px;color:var(--chalk);
+  background:var(--panel2);border:1px solid var(--stroke);border-radius:8px;padding:6px 13px;cursor:pointer}
+.chip:hover{border-color:rgba(242,208,107,.5)}
+.chip:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.chip[aria-pressed="true"]{background:rgba(242,208,107,.16);border-color:var(--yellow);color:var(--yellow)}
+
+.divider{font-size:12px;color:var(--muted);margin:18px 0 10px;letter-spacing:.05em;display:flex;align-items:center;gap:9px}
+.divider::after{content:'';flex:1;height:1px;background:var(--stroke)}
+
+/* ขั้นตอน */
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{
+  counter-increment:s;position:relative;padding:0 0 14px 34px;
+  border-left:1px solid var(--stroke);margin-left:11px;
+}
+.steps li:last-child{border-left-color:transparent;padding-bottom:0}
+.steps li::before{
+  content:'ขั้น ' counter(s);position:absolute;left:-11px;top:0;
+  width:22px;height:22px;border-radius:50%;background:var(--panel2);
+  border:1px solid var(--yellow);color:var(--yellow);
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  display:grid;place-items:center;text-indent:0;overflow:hidden;
+}
+.steps li .st{font-family:'Anuphan',sans-serif;font-weight:600;font-size:14px;margin-bottom:3px}
+.steps li .sm{font-family:'IBM Plex Mono',monospace;font-size:13.5px;color:var(--blue);
+  white-space:pre-wrap;line-height:1.75}
+.steps li .sn{font-size:12.5px;color:var(--muted);margin-top:3px}
+
+/* โหมดฝึก */
+.practice{margin-top:16px;background:var(--panel2);border:1px solid var(--stroke);border-radius:10px;padding:13px}
+.ptop{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px}
+.ptop .sw{flex:none;width:40px;height:22px;border-radius:11px;background:#3B5347;position:relative;transition:.16s}
+.ptop .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;
+  background:var(--muted);transition:.16s}
+.ptop[aria-pressed="true"] .sw{background:rgba(242,208,107,.45)}
+.ptop[aria-pressed="true"] .sw::after{transform:translateX(18px);background:var(--yellow)}
+.pbody{margin-top:12px;display:none}
+.pbody.on{display:block}
+.pbody .q{font-size:13.5px;color:var(--muted);margin-bottom:8px}
+.pin{display:flex;gap:8px}
+.pin input{flex:1;background:var(--board2);border:1px solid var(--stroke);border-radius:8px;
+  color:var(--chalk);padding:9px 12px;font-family:'IBM Plex Mono',monospace;font-size:15px}
+.pin input:focus{outline:2px solid var(--yellow);outline-offset:0}
+.pin button{background:rgba(242,208,107,.16);border:1px solid var(--yellow);color:var(--yellow);
+  border-radius:8px;padding:0 16px;cursor:pointer;font-family:'Anuphan',sans-serif;font-weight:600;font-size:14px}
+.fb{margin-top:9px;font-size:13.5px;min-height:1.2em}
+.fb.good{color:var(--green)} .fb.bad{color:var(--pink)}
+
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--stroke);color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="eyebrow">หน่วยที่ 2 · บทที่ 4–6</div>
+<h1>กระดานวงจร</h1>
+<p class="sub">เลือกค่าตัวต้านทานเอง แล้วดูว่าอะไรเปลี่ยนบ้าง ทุกตัวเลขคำนวณจากสูตรจริง และมีขั้นตอนการคิดแสดงให้ดูทุกครั้ง ไม่ใช่แค่โยนคำตอบมาให้</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-mode="series"   aria-selected="true">วงจรอนุกรม<small>บทที่ 4</small></button>
+  <button class="tab" role="tab" data-mode="parallel" aria-selected="false">วงจรขนาน<small>บทที่ 5</small></button>
+  <button class="tab" role="tab" data-mode="mixed"    aria-selected="false">วงจรผสม<small>บทที่ 6</small></button>
+</div>
+
+<div class="lab">
+
+  <section class="card">
+    <h2><span class="num">A</span><span id="stageTitle">วงจรอนุกรม</span></h2>
+    <div class="stage">
+      <svg id="scene" viewBox="0 0 660 300" role="img" aria-label="แผนภาพวงจร"></svg>
+    </div>
+
+    <div class="meters">
+      <div class="meter"><div class="lbl">แรงดัน E</div><div class="val" id="mE">12 V</div></div>
+      <div class="meter" id="boxR"><div class="lbl">ความต้านทานรวม R<sub>T</sub></div><div class="val" id="mR">—</div></div>
+      <div class="meter" id="boxI"><div class="lbl">กระแสรวม I<sub>T</sub></div><div class="val" id="mI">—</div></div>
+    </div>
+
+    <table>
+      <thead><tr><th>ตัวต้านทาน</th><th>ค่า R</th><th>แรงดันตกคร่อม V</th><th>กระแสที่ไหลผ่าน I</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+
+    <div class="check" id="checkLine"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">B</span>ตั้งค่าวงจร</h2>
+
+    <div class="divider">แหล่งจ่ายไฟ</div>
+    <div class="chips" id="eChips"></div>
+
+    <div class="divider">ค่าตัวต้านทาน</div>
+    <div id="rRows"></div>
+
+    <div class="practice">
+      <button class="ptop" id="pToggle" aria-pressed="false">
+        <span class="sw"></span><span>ซ่อนคำตอบ ให้นักเรียนคำนวณเองก่อน</span>
+      </button>
+      <div class="pbody" id="pBody">
+        <div class="q">คำนวณความต้านทานรวมของวงจรนี้ แล้วพิมพ์คำตอบเป็นหน่วยโอห์ม</div>
+        <div class="pin">
+          <input id="pIn" type="text" inputmode="decimal" placeholder="เช่น 50">
+          <button id="pBtn">ตรวจ</button>
+        </div>
+        <div class="fb" id="pFb"></div>
+      </div>
+    </div>
+
+    <div class="divider">ขั้นตอนการคิด</div>
+    <ol class="steps" id="steps"></ol>
+  </section>
+</div>
+
+<footer>
+  แถบสีบนตัวต้านทานในภาพเป็นรหัสสีจริงตามค่าที่เลือก นักเรียนใช้ฝึกอ่านค่าตัวต้านทานได้ด้วย
+  · ความเร็วของจุดเรืองแสงแปรตามกระแสจริงในแต่ละเส้นทาง เส้นไหนกระแสมาก จุดจะวิ่งเร็วกว่า
+</footer>
+
+</div>
+
+<script>
+/* ================= ข้อมูล ================= */
+const RVALS=[5,10,20,50,100,200,500,1000,2000,5000,10000];
+const EVALS=[3,6,9,12];
+const BAND=['#1A1A1A','#7A4A1E','#D22B2B','#E07A22','#E3C93B','#3FA34D','#2F6FD0','#8A5FCB','#9AA0A6','#F2F0E8'];
+const COL=['#F2D06B','#7FC3E0','#E9899B','#8FD9A8'];   // สีประจำ R1..R4
+
+const S={mode:'series', E:12, r:[10,20,20,50], use3:true, use4:true, practice:false};
+
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+
+/* ================= ตัวช่วย ================= */
+const fmtR=v=> v>=1000 ? trim(v/1000)+' kΩ' : trim(v)+' Ω';
+const fmtRs=v=> v>=1000 ? trim(v/1000)+'k' : trim(v);
+const trim=v=> (Math.round(v*1000)/1000).toString();
+const fmtV=v=> (Math.round(v*100)/100).toFixed(2)+' V';
+const fmtI=a=> a>=0.1 ? (Math.round(a*1000)/1000).toFixed(3)+' A'
+                      : (Math.round(a*100000)/100)+' mA';
+
+function bands(v){
+  let e=Math.floor(Math.log10(v))-1;
+  let dd=Math.round(v/Math.pow(10,e));
+  if(dd>=100){dd=Math.round(dd/10);e++;}
+  const m = e===-1?'#C9A227' : e===-2?'#B8BDC4' : BAND[e];
+  return [BAND[Math.floor(dd/10)], BAND[dd%10], m];
+}
+
+/* ================= สร้างตัวควบคุม ================= */
+EVALS.forEach(v=>{
+  const b=document.createElement('button');
+  b.className='chip'; b.type='button'; b.textContent=v+' V';
+  b.onclick=()=>{S.E=v;render();};
+  b.dataset.v=v; $('eChips').appendChild(b);
+});
+
+function buildRows(){
+  const box=$('rRows'); box.innerHTML='';
+  const n = S.mode==='mixed' ? 4 : 3;
+  for(let i=0;i<n;i++){
+    const row=document.createElement('div'); row.className='row';
+    const optional = (S.mode==='mixed' && i===3) || (S.mode!=='mixed' && i===2);
+    row.innerHTML =
+      '<div class="rl"><span class="dotchip" style="background:'+COL[i]+'"></span><b>R'+(i+1)+'</b></div>'+
+      '<div class="step"><button type="button" data-d="-1">−</button>'+
+      '<div class="v" id="rv'+i+'"></div>'+
+      '<button type="button" data-d="1">+</button></div>';
+    const [minus,plus]=row.querySelectorAll('button');
+    minus.onclick=()=>stepR(i,-1,optional);
+    plus.onclick =()=>stepR(i, 1,optional);
+    box.appendChild(row);
+  }
+}
+function stepR(i,d,optional){
+  const off = (i===3 && !S.use4) || (i===2 && S.mode!=='mixed' && !S.use3);
+  let idx = off ? (d>0 ? 0 : -1) : RVALS.indexOf(S.r[i])+d;
+  if(optional && idx<0){ setOff(i,true); render(); return; }
+  if(idx<0) idx=0;
+  if(idx>RVALS.length-1) idx=RVALS.length-1;
+  setOff(i,false); S.r[i]=RVALS[idx]; render();
+}
+function setOff(i,v){
+  if(i===3) S.use4=!v; else if(i===2) S.use3=!v;
+}
+
+/* ================= คำนวณ ================= */
+function solve(){
+  const E=S.E;
+  const list=[]; // {i, R}
+  if(S.mode==='mixed'){
+    list.push({i:0,R:S.r[0]},{i:1,R:S.r[1]},{i:2,R:S.r[2]});
+    if(S.use4) list.push({i:3,R:S.r[3]});
+  }else{
+    list.push({i:0,R:S.r[0]},{i:1,R:S.r[1]});
+    if(S.use3) list.push({i:2,R:S.r[2]});
+  }
+
+  const res={E,list,rows:[],steps:[],check:''};
+
+  if(S.mode==='series'){
+    const RT=list.reduce((a,x)=>a+x.R,0);
+    const I=E/RT;
+    res.RT=RT; res.IT=I;
+    res.rows=list.map(x=>({i:x.i,R:x.R,V:I*x.R,I}));
+    res.steps=[
+      {t:'หาความต้านทานรวม',
+       m:'R_T = '+list.map(x=>'R'+(x.i+1)).join(' + ')+'\n'+
+         '    = '+list.map(x=>fmtRs(x.R)).join(' + ')+'\n'+
+         '    = '+fmtR(RT),
+       n:'ต่ออนุกรมคือเอาค่ามาบวกกันตรง ๆ ยิ่งต่อเพิ่ม ยิ่งต้านมากขึ้น'},
+      {t:'หากระแสในวงจร',
+       m:'I = E ÷ R_T\n  = '+E+' ÷ '+fmtRs(RT)+'\n  = '+fmtI(I),
+       n:'วงจรอนุกรมมีทางเดินทางเดียว กระแสจึงเท่ากันทุกจุด'},
+      {t:'หาแรงดันตกคร่อมแต่ละตัว',
+       m:res.rows.map(r=>'V'+(r.i+1)+' = I × R'+(r.i+1)+' = '+fmtV(r.V)).join('\n'),
+       n:'ตัวไหนต้านมาก ก็ได้แรงดันไปมาก'}
+    ];
+    const sum=res.rows.reduce((a,r)=>a+r.V,0);
+    res.check='<b>ตรวจคำตอบ</b> '+res.rows.map(r=>'V'+(r.i+1)).join(' + ')+' = '+
+      fmtV(sum)+' ซึ่งเท่ากับแรงดันของแหล่งจ่าย '+E+' V พอดี';
+  }
+
+  if(S.mode==='parallel'){
+    const inv=list.reduce((a,x)=>a+1/x.R,0);
+    const RT=1/inv, IT=E/RT;
+    res.RT=RT; res.IT=IT;
+    res.rows=list.map(x=>({i:x.i,R:x.R,V:E,I:E/x.R}));
+    const two = list.length===2;
+    const eq = two && list[0].R===list[1].R;
+    let s1;
+    if(eq){
+      s1={t:'หาความต้านทานรวม (ใช้ทางลัด)',
+        m:'ค่าเท่ากัน 2 ตัวต่อขนาน = ครึ่งหนึ่ง\nR_T = '+fmtRs(list[0].R)+' ÷ 2 = '+fmtR(RT),
+        n:'ตรวจด้วยสูตรเต็มก็ได้ผลเดียวกัน'};
+    }else if(two){
+      s1={t:'หาความต้านทานรวม (ผลคูณหารผลบวก)',
+        m:'R_T = (R1 × R2) ÷ (R1 + R2)\n    = ('+fmtRs(list[0].R)+' × '+fmtRs(list[1].R)+') ÷ '+
+          '('+fmtRs(list[0].R)+' + '+fmtRs(list[1].R)+')\n    = '+fmtR(RT),
+        n:'สูตรนี้ใช้ได้เฉพาะเมื่อมีตัวต้านทาน 2 ตัวเท่านั้น'};
+    }else{
+      s1={t:'หาความต้านทานรวม (สูตรส่วนกลับ)',
+        m:'1/R_T = '+list.map(x=>'1/'+fmtRs(x.R)).join(' + ')+'\n'+
+          '1/R_T = '+trim(Math.round(inv*1e6)/1e6)+'\n'+
+          'R_T   = '+fmtR(RT)+'   ← อย่าลืมกลับเศษเป็นส่วน',
+        n:'ขั้นที่นักเรียนลืมบ่อยที่สุดคือลืมกลับเศษเป็นส่วนในบรรทัดสุดท้าย'};
+    }
+    res.steps=[s1,
+      {t:'แรงดันเท่ากันทุกตัว',
+       m:list.map(x=>'V'+(x.i+1)+' = '+E+' V').join('\n'),
+       n:'ทุกตัวต่อคร่อมแหล่งจ่ายโดยตรง จึงได้แรงดันเต็มเท่ากันหมด'},
+      {t:'หากระแสของแต่ละกิ่ง',
+       m:res.rows.map(r=>'I'+(r.i+1)+' = E ÷ R'+(r.i+1)+' = '+fmtI(r.I)).join('\n')+
+         '\nI_T = '+res.rows.map(r=>'I'+(r.i+1)).join(' + ')+' = '+fmtI(IT),
+       n:'ตัวที่ต้านน้อยกว่า จะได้กระแสไปมากกว่า เพราะไฟผ่านง่ายกว่า'}
+    ];
+    const rmin=Math.min(...list.map(x=>x.R));
+    res.check='<b>ตรวจคำตอบ</b> R<sub>T</sub> = '+fmtR(RT)+' ซึ่งน้อยกว่าตัวที่น้อยที่สุดในวงจร ('+
+      fmtR(rmin)+') ถูกต้องตามหลักวงจรขนาน';
+  }
+
+  if(S.mode==='mixed'){
+    const R1=S.r[0],R2=S.r[1],R3=S.r[2],R4=S.use4?S.r[3]:0;
+    const Rp=(R2*R3)/(R2+R3);
+    const RT=R1+Rp+R4, IT=E/RT;
+    const Vp=IT*Rp;
+    res.RT=RT; res.IT=IT;
+    res.rows=[{i:0,R:R1,V:IT*R1,I:IT},
+              {i:1,R:R2,V:Vp,I:Vp/R2},
+              {i:2,R:R3,V:Vp,I:Vp/R3}];
+    if(S.use4) res.rows.push({i:3,R:R4,V:IT*R4,I:IT});
+    res.steps=[
+      {t:'ยุบส่วนที่ขนานกันก่อน',
+       m:'R2 // R3 = ('+fmtRs(R2)+' × '+fmtRs(R3)+') ÷ ('+fmtRs(R2)+' + '+fmtRs(R3)+')\n'+
+         '        = '+fmtR(Rp)+'   เรียกว่า R_T1',
+       n:'มองหาส่วนที่ชัดเจนที่สุดก่อนเสมอ ตรงนี้คือคู่ที่ขนานกัน'},
+      {t:'เขียนวงจรใหม่',
+       m:'เหลือ '+(S.use4?'R1 → R_T1 → R4':'R1 → R_T1')+' ต่ออนุกรมกัน\n'+
+         (S.use4?fmtRs(R1)+' → '+fmtRs(Rp)+' → '+fmtRs(R4):fmtRs(R1)+' → '+fmtRs(Rp)),
+       n:'การวาดใหม่ทำให้เห็นชัดว่าเหลืออะไร และไม่นับซ้ำ'},
+      {t:'รวมส่วนที่อนุกรม',
+       m:'R_T = '+(S.use4?fmtRs(R1)+' + '+fmtRs(Rp)+' + '+fmtRs(R4):fmtRs(R1)+' + '+fmtRs(Rp))+
+         '\n    = '+fmtR(RT),
+       n:'เหลือตัวเดียวแล้ว ถือว่ายุบวงจรเสร็จ'},
+      {t:'หากระแสและแรงดัน',
+       m:'I_T = '+E+' ÷ '+fmtRs(RT)+' = '+fmtI(IT)+'\n'+
+         'V ตกคร่อมส่วนขนาน = I_T × R_T1 = '+fmtV(Vp)+'\n'+
+         'I2 = '+fmtI(Vp/R2)+'   I3 = '+fmtI(Vp/R3),
+       n:'R2 กับ R3 แบ่งกระแสกัน แต่ได้แรงดันเท่ากัน'}
+    ];
+    res.check='<b>ตรวจคำตอบ</b> I2 + I3 = '+fmtI(Vp/R2+Vp/R3)+
+      ' ซึ่งเท่ากับกระแสรวม '+fmtI(IT)+' ที่ไหลเข้าส่วนขนานพอดี';
+  }
+  return res;
+}
+
+/* ================= วาดวงจร ================= */
+function el(tag,attrs,parent){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs) e.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+function wire(p,d,extra){ el('path',Object.assign({d,stroke:'#F1EFE4','stroke-width':3,fill:'none','stroke-linecap':'round',opacity:.75},extra||{}),p); }
+function label(p,x,y,txt,color,anchor){
+  const t=el('text',{x,y,'text-anchor':anchor||'middle',fill:color||'#9FB3A6',
+    'font-family':"'IBM Plex Sans Thai Looped',sans-serif",'font-size':12.5},p);
+  t.textContent=txt;
+}
+function battery(p,x,y,E){
+  el('line',{x1:x-24,y1:y-24,x2:x+24,y2:y-24,stroke:'#F1EFE4','stroke-width':3.2,'stroke-linecap':'round'},p);
+  el('line',{x1:x-12,y1:y-8, x2:x+12,y2:y-8, stroke:'#F1EFE4','stroke-width':3.2,'stroke-linecap':'round'},p);
+  el('line',{x1:x-24,y1:y+8, x2:x+24,y2:y+8, stroke:'#F1EFE4','stroke-width':3.2,'stroke-linecap':'round'},p);
+  el('line',{x1:x-12,y1:y+24,x2:x+12,y2:y+24,stroke:'#F1EFE4','stroke-width':3.2,'stroke-linecap':'round'},p);
+  label(p,x,y+50,E+' V','#F1EFE4');
+}
+/* ตัวต้านทานพร้อมแถบสีจริง */
+function resistor(p,cx,cy,val,idx,vert){
+  const g=el('g',{transform:vert?('rotate(90 '+cx+' '+cy+')'):''},p);
+  const w=76,h=26;
+  el('rect',{x:cx-w/2,y:cy-h/2,width:w,height:h,rx:9,fill:'#D9C7A4',stroke:COL[idx],'stroke-width':2},g);
+  bands(val).forEach((c,k)=>{
+    el('rect',{x:cx-w/2+13+k*13,y:cy-h/2+2,width:6,height:h-4,fill:c},g);
+  });
+  el('rect',{x:cx+w/2-11,y:cy-h/2+2,width:5,height:h-4,fill:'#C9A227'},g);
+  const t=el('text',{x:cx,y:vert?cy+4:cy-h/2-9,'text-anchor':'middle',fill:COL[idx],
+    'font-family':"'IBM Plex Mono',monospace",'font-size':12.5,'font-weight':600},p);
+  t.textContent='R'+(idx+1)+' '+fmtRs(val);
+}
+function dots(p,path,I,Imax){
+  if(I<=0) return;
+  const dur=Math.max(0.5,Math.min(8, 2.6*Math.sqrt(Imax/Math.max(I,1e-9))));
+  const n=8;
+  for(let i=0;i<n;i++){
+    const c=el('circle',{r:4,fill:'#F2D06B'},p);
+    const m=el('animateMotion',{path,dur:dur+'s',repeatCount:'indefinite',
+      begin:(-i*dur/n).toFixed(3)+'s'},c);
+  }
+}
+
+function drawScene(res){
+  const svg=$('scene'); svg.innerHTML='';
+  const n=res.rows.length;
+  const Imax=Math.max(...res.rows.map(r=>r.I), res.IT);
+
+  if(S.mode==='series'){
+    const xs = res.list.map((_,i)=> 200 + i*(360/Math.max(1,res.list.length-1||1)));
+    const list=res.list;
+    const positions = list.length===2 ? [230,470] : [190,350,510];
+    wire(svg,'M 80 70 L 660 70'.replace('660','580'));
+    wire(svg,'M 580 70 L 580 230');
+    wire(svg,'M 580 230 L 80 230');
+    wire(svg,'M 80 70 L 80 116'); wire(svg,'M 80 184 L 80 230');
+    battery(svg,80,150,S.E);
+    list.forEach((x,k)=> resistor(svg,positions[k],70,x.R,x.i));
+    dots(svg,'M 80 70 L 580 70 L 580 230 L 80 230 Z',res.IT,Imax);
+    label(svg,330,268,'กระแสเท่ากันทุกจุด '+fmtI(res.IT),'#F2D06B');
+  }
+
+  if(S.mode==='parallel'){
+    const list=res.list;
+    const positions = list.length===2 ? [280,450] : [230,370,510];
+    wire(svg,'M 80 60 L 580 60');
+    wire(svg,'M 80 240 L 580 240');
+    wire(svg,'M 80 60 L 80 106'); wire(svg,'M 80 174 L 80 240');
+    battery(svg,80,140,S.E);
+    list.forEach((x,k)=>{
+      const px=positions[k];
+      wire(svg,'M '+px+' 60 L '+px+' 240');
+      resistor(svg,px,150,x.R,x.i,true);
+      el('circle',{cx:px,cy:60,r:4.5,fill:'#F1EFE4'},svg);
+      el('circle',{cx:px,cy:240,r:4.5,fill:'#F1EFE4'},svg);
+    });
+    res.rows.forEach((r,k)=>{
+      dots(svg,'M '+positions[k]+' 60 L '+positions[k]+' 240',r.I,Imax);
+    });
+    label(svg,330,278,'สังเกตว่ากิ่งที่ต้านน้อย จุดจะวิ่งเร็วกว่า เพราะกระแสมากกว่า','#9FB3A6');
+  }
+
+  if(S.mode==='mixed'){
+    const R4on=S.use4;
+    wire(svg,'M 80 60 L 560 60');
+    wire(svg,'M 560 60 L 560 250');
+    wire(svg,'M 560 250 L 80 250');
+    wire(svg,'M 80 60 L 80 111'); wire(svg,'M 80 179 L 80 250');
+    battery(svg,80,145,S.E);
+    resistor(svg,190,60,S.r[0],0);
+    // จุดแยก
+    const A=280,B=440;
+    el('circle',{cx:A,cy:60,r:4.5,fill:'#F1EFE4'},svg);
+    el('circle',{cx:B,cy:60,r:4.5,fill:'#F1EFE4'},svg);
+    resistor(svg,360,60,S.r[1],1);
+    wire(svg,'M '+A+' 60 L '+A+' 160 L '+B+' 160 L '+B+' 60');
+    resistor(svg,360,160,S.r[2],2);
+    if(R4on) resistor(svg,505,60,S.r[3],3);
+    label(svg,A,200,'จุดแยก','#9FB3A6'); label(svg,B,200,'จุดรวม','#9FB3A6');
+
+    dots(svg,'M 80 60 L '+A+' 60',res.IT,Imax);
+    dots(svg,'M '+A+' 60 L '+B+' 60',res.rows[1].I,Imax);
+    dots(svg,'M '+A+' 60 L '+A+' 160 L '+B+' 160 L '+B+' 60',res.rows[2].I,Imax);
+    dots(svg,'M '+B+' 60 L 560 60 L 560 250 L 80 250 Z',res.IT,Imax);
+    label(svg,320,288,'R2 กับ R3 แบ่งกระแสกัน ส่วน R1 และ R4 รับกระแสเต็ม','#9FB3A6');
+  }
+}
+
+/* ================= แสดงผล ================= */
+function render(){
+  document.querySelectorAll('.tab').forEach(t=>
+    t.setAttribute('aria-selected', String(t.dataset.mode===S.mode)));
+  document.querySelectorAll('#eChips .chip').forEach(c=>
+    c.setAttribute('aria-pressed', String(+c.dataset.v===S.E)));
+  $('stageTitle').textContent =
+    {series:'วงจรอนุกรม',parallel:'วงจรขนาน',mixed:'วงจรผสม'}[S.mode];
+
+  // ค่าตัวต้านทานในแผงควบคุม
+  const n = S.mode==='mixed'?4:3;
+  for(let i=0;i<n;i++){
+    const box=$('rv'+i); if(!box) continue;
+    const off=(i===3&&!S.use4)||(i===2&&S.mode!=='mixed'&&!S.use3);
+    box.textContent = off ? 'ไม่ใช้' : fmtR(S.r[i]);
+    box.classList.toggle('off',off);
+  }
+
+  const res=solve();
+  drawScene(res);
+
+  $('mE').textContent=S.E+' V';
+  $('mR').textContent=fmtR(Math.round(res.RT*1000)/1000);
+  $('mI').textContent=fmtI(res.IT);
+  $('boxR').classList.toggle('hidden',S.practice);
+  $('boxI').classList.toggle('hidden',S.practice);
+
+  $('tbody').innerHTML = res.rows.map(r=>
+    '<tr><td><span class="dotchip" style="background:'+COL[r.i]+'"></span>R'+(r.i+1)+'</td>'+
+    '<td class="mono">'+fmtR(r.R)+'</td>'+
+    '<td class="mono">'+fmtV(r.V)+'</td>'+
+    '<td class="mono">'+fmtI(r.I)+'</td></tr>').join('') +
+    '<tr class="tot"><td>รวม</td><td class="mono">'+fmtR(Math.round(res.RT*1000)/1000)+
+    '</td><td class="mono">'+fmtV(S.E)+'</td><td class="mono">'+fmtI(res.IT)+'</td></tr>';
+
+  $('checkLine').innerHTML=res.check;
+
+  $('steps').innerHTML = res.steps.map(s=>
+    '<li><div class="st">'+s.t+'</div><div class="sm">'+s.m+'</div>'+
+    (s.n?'<div class="sn">'+s.n+'</div>':'')+'</li>').join('');
+
+  window.__RT = res.RT;
+}
+
+/* แท็บ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{ S.mode=t.dataset.mode; buildRows(); $('pFb').textContent=''; $('pIn').value=''; render(); };
+});
+
+/* โหมดฝึก */
+$('pToggle').onclick=()=>{
+  S.practice=!S.practice;
+  $('pToggle').setAttribute('aria-pressed',String(S.practice));
+  $('pBody').classList.toggle('on',S.practice);
+  $('pFb').textContent=''; $('pIn').value='';
+  render();
+};
+function checkAns(){
+  const raw=$('pIn').value.trim().toLowerCase().replace(/ohm|โอห์ม|ω/g,'').trim();
+  let v=parseFloat(raw);
+  if(/k/.test(raw)) v*=1000;
+  const fb=$('pFb');
+  if(isNaN(v)){ fb.className='fb bad'; fb.textContent='กรอกเป็นตัวเลข เช่น 50 หรือ 2.4k'; return; }
+  const err=Math.abs(v-window.__RT)/window.__RT;
+  if(err<0.02){
+    fb.className='fb good';
+    fb.textContent='ถูกต้อง คำตอบคือ '+fmtR(Math.round(window.__RT*1000)/1000)+' เปิดคำตอบให้ดูแล้ว';
+    S.practice=false; $('pToggle').setAttribute('aria-pressed','false');
+    $('pBody').classList.remove('on'); render();
+  }else{
+    fb.className='fb bad';
+    fb.textContent = v>window.__RT
+      ? 'ยังมากเกินไป ลองดูขั้นตอนการคิดด้านล่างอีกครั้ง'
+      : 'ยังน้อยเกินไป ลองตรวจว่าบวกครบทุกตัวหรือยัง';
+  }
+}
+$('pBtn').onclick=checkAns;
+$('pIn').addEventListener('keydown',e=>{if(e.key==='Enter')checkAns();});
+
+buildRows(); render();
+</script>
+</body>
+</html>
